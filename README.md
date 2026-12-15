@@ -120,14 +120,14 @@
       transform: scale(0.96);
     }
 
-    /* Radiant Couple Cutout Stage Inside the Heart */
+    /* Shadow Couple Cutout Stage Inside the Heart */
     .couple-stage {
       position: fixed;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -46%) scale(0.88);
-      width: clamp(235px, 56vw, 370px);
-      height: clamp(285px, 66vw, 440px);
+      transform: translate(-50%, -45%) scale(0.86);
+      width: clamp(235px, 56vw, 375px);
+      height: clamp(290px, 68vw, 450px);
       z-index: 2;
       pointer-events: none;
       opacity: 0;
@@ -135,32 +135,32 @@
       align-items: center;
       justify-content: center;
       transition:
-        opacity 3.4s ease-in-out,
-        transform 3.8s cubic-bezier(0.16, 1, 0.3, 1);
+        opacity 3.6s ease-in-out,
+        transform 4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .couple-stage.visible {
-      opacity: 0.96;
+      opacity: 1;
       transform: translate(-50%, -49%) scale(1);
     }
 
-    /* Warm Golden & Rose-Pink Light Aura Representing You Both */
+    /* Bright Warm Golden & Rose-Pink Light Aura Backlighting the Shadow Silhouette */
     .us-light-aura {
       position: absolute;
-      inset: -18%;
+      inset: -16%;
       border-radius: 50%;
       background: radial-gradient(
         circle,
-        rgba(255, 243, 176, 0.52) 0%,
-        rgba(255, 143, 163, 0.44) 34%,
-        rgba(255, 42, 85, 0.24) 60%,
+        rgba(255, 240, 195, 0.78) 0%,
+        rgba(255, 155, 175, 0.58) 34%,
+        rgba(255, 42, 85, 0.32) 60%,
         rgba(5, 0, 8, 0) 76%
       );
-      filter: blur(20px);
+      filter: blur(18px);
       animation: usLightPulse 4.2s ease-in-out infinite;
     }
 
-    /* Rotating Sunburst Light Rays Behind the Couple */
+    /* Rotating Sunburst Light Rays Behind the Shadow Silhouette */
     .us-light-rays {
       position: absolute;
       inset: -24%;
@@ -168,15 +168,15 @@
       background: conic-gradient(
         from 0deg,
         rgba(255, 243, 176, 0.0) 0deg,
-        rgba(255, 243, 176, 0.16) 20deg,
+        rgba(255, 243, 176, 0.22) 20deg,
         rgba(255, 117, 143, 0.0) 45deg,
-        rgba(255, 179, 193, 0.18) 75deg,
+        rgba(255, 179, 193, 0.22) 75deg,
         rgba(255, 243, 176, 0.0) 110deg,
-        rgba(255, 243, 176, 0.15) 145deg,
+        rgba(255, 243, 176, 0.2) 145deg,
         rgba(255, 117, 143, 0.0) 180deg,
-        rgba(255, 179, 193, 0.18) 220deg,
+        rgba(255, 179, 193, 0.22) 220deg,
         rgba(255, 243, 176, 0.0) 260deg,
-        rgba(255, 243, 176, 0.16) 305deg,
+        rgba(255, 243, 176, 0.22) 305deg,
         rgba(255, 243, 176, 0.0) 360deg
       );
       -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 25%, rgba(0, 0, 0, 0) 72%);
@@ -185,7 +185,7 @@
       animation: slowRaySpin 28s linear infinite;
     }
 
-    /* Soft bottom fade so the cutout blends seamlessly into the stars */
+    /* Soft bottom fade so the shadow cutout blends dreamily into the stars */
     .couple-frame {
       position: relative;
       width: 100%;
@@ -213,16 +213,14 @@
       height: 100%;
       object-fit: contain;
       filter:
-        brightness(1.08)
-        contrast(1.04)
-        saturate(1.06)
-        drop-shadow(0 0 14px rgba(255, 243, 176, 0.68))
-        drop-shadow(0 0 28px rgba(255, 117, 143, 0.55));
+        contrast(1.08)
+        drop-shadow(0 0 10px rgba(255, 232, 185, 0.85))
+        drop-shadow(0 0 24px rgba(255, 95, 130, 0.72));
     }
 
     @keyframes usLightPulse {
-      0%, 100% { transform: scale(0.95); opacity: 0.85; }
-      50% { transform: scale(1.08); opacity: 1; }
+      0%, 100% { transform: scale(0.95); opacity: 0.88; }
+      50% { transform: scale(1.07); opacity: 1; }
     }
 
     @keyframes slowRaySpin {
@@ -268,7 +266,7 @@
 <body>
   <div class="top-prompt" id="topPrompt">date ??</div>
 
-  <!-- Background-Free Couple Cutout Surrounded by Radiant Light -->
+  <!-- Background-Free Couple Shadow Surrounded by Radiant Light -->
   <div class="couple-stage" id="coupleStage" aria-hidden="true">
     <div class="us-light-aura"></div>
     <div class="us-light-rays"></div>
@@ -302,25 +300,25 @@
     const mp3Audio = document.getElementById("mp3Audio");
 
     // =========================================================
-    // AUTOMATIC COUPLE CUTOUT LOADER & BACKGROUND REMOVER
+    // AUTOMATIC SHADOW CUTOUT LOADER & TRANSPARENCY CLEANER
     // =========================================================
     const IMAGE_CANDIDATES = [
+      "shadow.png",
+      "shadow.PNG",
+      "shadow.jpg",
+      "shadow.JPG",
       "couple.png",
       "couple.PNG",
       "couple.jpg",
       "couple.JPG",
+      "watermarked_img_7667734064444002083.png",
       "us.png",
-      "us.jpg",
-      "cutout.png",
-      "photo.png",
-      "photo.jpg",
-      "balkamchi.png",
-      "image_3dc563.jpg"
+      "us.jpg"
     ];
 
     let processedOnce = false;
 
-    function removeOuterWhiteBg(imgEl) {
+    function prepareShadowCutout(imgEl) {
       if (processedOnce) return;
       processedOnce = true;
 
@@ -339,63 +337,25 @@
         const imgData = octx.getImageData(0, 0, w, h);
         const data = imgData.data;
 
+        // If already transparent PNG, keep as-is
         const cornerOffsets = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
         if (cornerOffsets.some((idx) => data[idx + 3] < 200)) return;
 
-        const visited = new Uint8Array(w * h);
-        const queue = new Int32Array(w * h);
-        let head = 0;
-        let tail = 0;
-
-        function isOuterWhite(pIdx) {
-          const i = pIdx * 4;
+        // Remove neutral white background AND enclosed white arm gap while preserving dark shadow & warm rim-light
+        for (let i = 0; i < data.length; i += 4) {
           const r = data[i];
           const g = data[i + 1];
           const b = data[i + 2];
-          return r > 224 && g > 224 && b > 224 && (Math.max(r, g, b) - Math.min(r, g, b)) < 30;
-        }
+          const maxC = Math.max(r, g, b);
+          const minC = Math.min(r, g, b);
+          const diff = maxC - minC;
 
-        function push(x, y) {
-          if (x < 0 || x >= w || y < 0 || y >= h) return;
-          const pIdx = y * w + x;
-          if (visited[pIdx]) return;
-          visited[pIdx] = 1;
-          if (isOuterWhite(pIdx)) queue[tail++] = pIdx;
-        }
-
-        for (let x = 0; x < w; x++) {
-          push(x, 0);
-          push(x, h - 1);
-        }
-        for (let y = 0; y < h; y++) {
-          push(0, y);
-          push(w - 1, y);
-        }
-
-        while (head < tail) {
-          const pIdx = queue[head++];
-          data[pIdx * 4 + 3] = 0;
-          const x = pIdx % w;
-          const y = (pIdx - x) / w;
-          push(x + 1, y);
-          push(x - 1, y);
-          push(x, y + 1);
-          push(x, y - 1);
-        }
-
-        for (let y = 1; y < h - 1; y++) {
-          for (let x = 1; x < w - 1; x++) {
-            const pIdx = y * w + x;
-            const i = pIdx * 4;
-            if (data[i + 3] === 0) continue;
-            const edge =
-              data[(pIdx - 1) * 4 + 3] === 0 ||
-              data[(pIdx + 1) * 4 + 3] === 0 ||
-              data[(pIdx - w) * 4 + 3] === 0 ||
-              data[(pIdx + w) * 4 + 3] === 0;
-            if (edge && (data[i] + data[i + 1] + data[i + 2]) / 3 > 190) {
-              data[i + 3] = Math.round(data[i + 3] * 0.3);
-            }
+          if (r > 236 && g > 236 && b > 236 && diff < 22) {
+            data[i + 3] = 0;
+          } else if (r > 210 && g > 210 && b > 210 && diff < 26) {
+            // Smooth anti-aliased edge around hair, glasses, and shoulders
+            const factor = (236 - minC) / 26;
+            data[i + 3] = Math.max(0, Math.min(255, Math.round(255 * factor)));
           }
         }
 
@@ -412,7 +372,7 @@
         if (idx >= list.length) return;
         const candidate = list[idx++];
         coupleImg.onerror = next;
-        coupleImg.onload = () => removeOuterWhiteBg(coupleImg);
+        coupleImg.onload = () => prepareShadowCutout(coupleImg);
         coupleImg.src = candidate;
       }
       next();
@@ -420,6 +380,7 @@
 
     loadCandidateList(IMAGE_CANDIDATES);
 
+    // Also auto-discover any uploaded image in BMarak/surprise if named differently
     fetch("https://api.github.com/repos/BMarak/surprise/contents/")
       .then((res) => (res.ok ? res.json() : []))
       .then((files) => {
@@ -639,7 +600,7 @@
     });
 
     // =========================================================
-    // VISUAL SCENE: HEART -> DISPERSE -> TWIN LIGHTS & COUPLE
+    // VISUAL SCENE: HEART -> DISPERSE -> TWIN LIGHTS & SHADOW
     // =========================================================
     const HEART_WORDS = ["love", "balkamchi"];
     const HEART_COLORS = [
@@ -781,7 +742,6 @@
         });
       }
 
-      // Outer framing "love you" heart so the couple & lights shine clearly inside
       const targets = [];
       const minDim = Math.min(width, height);
       const frameScale = Math.min((width * 0.94) / 32, (height * 0.86) / 30);
@@ -896,7 +856,7 @@
       disperseStartTime = performance.now();
     });
 
-    // Draw two converging lights representing "us" uniting inside the heart
+    // Two converging lights representing "us" uniting behind the shadow silhouette
     function drawUsLights(cx, cy, romElapsed, fadeIn) {
       const mergeProgress = Math.min(1, romElapsed / 3.2);
       const ease = 1 - Math.pow(1 - mergeProgress, 3);
@@ -911,36 +871,33 @@
       ctx.save();
       ctx.globalCompositeOperation = "screen";
 
-      // Light 1 (Warm Champagne-Gold Light)
       const g1 = ctx.createRadialGradient(leftX, leftY, 2, leftX, leftY, 95);
-      g1.addColorStop(0, `rgba(255, 248, 214, ${0.75 * fadeIn})`);
-      g1.addColorStop(0.35, `rgba(255, 209, 102, ${0.38 * fadeIn})`);
+      g1.addColorStop(0, `rgba(255, 248, 214, ${0.78 * fadeIn})`);
+      g1.addColorStop(0.35, `rgba(255, 209, 102, ${0.42 * fadeIn})`);
       g1.addColorStop(1, "rgba(255, 209, 102, 0)");
       ctx.fillStyle = g1;
       ctx.beginPath();
       ctx.arc(leftX, leftY, 95, 0, Math.PI * 2);
       ctx.fill();
 
-      // Light 2 (Luminous Rose-Pink Light)
       const g2 = ctx.createRadialGradient(rightX, rightY, 2, rightX, rightY, 95);
-      g2.addColorStop(0, `rgba(255, 230, 238, ${0.75 * fadeIn})`);
-      g2.addColorStop(0.35, `rgba(255, 117, 143, ${0.42 * fadeIn})`);
+      g2.addColorStop(0, `rgba(255, 230, 238, ${0.78 * fadeIn})`);
+      g2.addColorStop(0.35, `rgba(255, 117, 143, ${0.45 * fadeIn})`);
       g2.addColorStop(1, "rgba(255, 77, 109, 0)");
       ctx.fillStyle = g2;
       ctx.beginPath();
       ctx.arc(rightX, rightY, 95, 0, Math.PI * 2);
       ctx.fill();
 
-      // United Heart-Center Flare once the two lights meet
       if (mergeProgress > 0.35) {
-        const unionAlpha = ((mergeProgress - 0.35) / 0.65) * (0.42 + 0.14 * Math.sin(romElapsed * 3));
-        const gUnion = ctx.createRadialGradient(cx, cy, 4, cx, cy, 130);
+        const unionAlpha = ((mergeProgress - 0.35) / 0.65) * (0.45 + 0.14 * Math.sin(romElapsed * 3));
+        const gUnion = ctx.createRadialGradient(cx, cy, 4, cx, cy, 135);
         gUnion.addColorStop(0, `rgba(255, 250, 230, ${unionAlpha})`);
-        gUnion.addColorStop(0.45, `rgba(255, 179, 193, ${unionAlpha * 0.55})`);
+        gUnion.addColorStop(0.45, `rgba(255, 179, 193, ${unionAlpha * 0.58})`);
         gUnion.addColorStop(1, "rgba(255, 77, 109, 0)");
         ctx.fillStyle = gUnion;
         ctx.beginPath();
-        ctx.arc(cx, cy, 130, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 135, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -958,7 +915,6 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      // PHASE 1A: Beating Heart
       if (phase === "heart") {
         const pulse = 1 + 0.025 * Math.sin(elapsed * 2.7);
         const scale = baseScale * pulse;
@@ -980,10 +936,7 @@
           ctx.fillText(p.word, px, py);
           ctx.restore();
         }
-      }
-
-      // PHASE 1B: Words Disperse Outward Off-Screen
-      else if (phase === "dispersing") {
+      } else if (phase === "dispersing") {
         const disperseElapsed = (now - disperseStartTime) / 1000;
         let remainingCount = 0;
 
@@ -1020,12 +973,9 @@
           lastShootingStarTime = now;
           setTimeout(() => {
             coupleStage.classList.add("visible");
-          }, 900);
+          }, 800);
         }
-      }
-
-      // PHASE 2: Converging Lights Representing Us, Couple Cutout & "love you" Heart
-      else if (phase === "romantic") {
+      } else if (phase === "romantic") {
         const romElapsed = (now - romanticStartTime) / 1000;
         const fadeIn = Math.min(1, romElapsed / 2.2);
 
@@ -1040,7 +990,6 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, width, height);
 
-        // Two glowing lights representing you both uniting at the heart's center
         drawUsLights(width / 2, height / 2, romElapsed, fadeIn);
 
         for (const s of stars) {
