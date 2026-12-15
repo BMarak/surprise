@@ -38,7 +38,7 @@
       width: 100%;
       height: 100%;
       display: block;
-      z-index: 1;
+      z-index: 2;
       pointer-events: none;
     }
 
@@ -120,55 +120,83 @@
       transform: scale(0.96);
     }
 
-    /* Romantic Finale Overlay Message */
-    .romantic-message {
+    /* Luminous, Softly Transparent Portrait in the Center of the Heart */
+    .portrait-stage {
       position: fixed;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -46%) scale(0.94);
-      z-index: 8;
-      text-align: center;
+      transform: translate(-50%, -48%) scale(0.9);
+      width: clamp(230px, 56vw, 370px);
+      height: clamp(280px, 66vw, 440px);
+      z-index: 1;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 2.6s ease, transform 2.8s cubic-bezier(0.16, 1, 0.3, 1);
-      width: 90vw;
-      max-width: 620px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition:
+        opacity 3.2s ease-in-out,
+        transform 3.6s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .romantic-message.visible {
-      opacity: 1;
+    .portrait-stage.visible {
+      opacity: 0.86;
       transform: translate(-50%, -50%) scale(1);
     }
 
-    .lyric-line {
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-size: clamp(1rem, 2.8vw, 1.35rem);
-      color: #ffd6e0;
-      letter-spacing: 0.05em;
-      margin-bottom: 10px;
-      text-shadow: 0 0 14px rgba(255, 117, 143, 0.8);
+    /* Warm rose-gold ambient halo behind the photo */
+    .portrait-aura {
+      position: absolute;
+      inset: -14%;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 143, 163, 0.45) 0%,
+        rgba(255, 42, 85, 0.24) 45%,
+        rgba(3, 0, 5, 0) 74%
+      );
+      filter: blur(16px);
+      animation: romanticBreath 4.2s ease-in-out infinite;
     }
 
-    .love-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(1.85rem, 5.5vw, 3.2rem);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      background: linear-gradient(135deg, #fff0f3 0%, #ff8fa3 45%, #ffccd5 75%, #ffe5ec 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 0 18px rgba(255, 42, 85, 0.85));
+    /* Feathered transparent edges so the photo blends seamlessly into the stars */
+    .portrait-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      -webkit-mask-image: radial-gradient(
+        ellipse 66% 70% at 50% 45%,
+        rgba(0, 0, 0, 1) 46%,
+        rgba(0, 0, 0, 0.65) 68%,
+        rgba(0, 0, 0, 0) 95%
+      );
+      mask-image: radial-gradient(
+        ellipse 66% 70% at 50% 45%,
+        rgba(0, 0, 0, 1) 46%,
+        rgba(0, 0, 0, 0.65) 68%,
+        rgba(0, 0, 0, 0) 95%
+      );
+      animation: gentleFloat 5s ease-in-out infinite;
     }
 
-    .sub-note {
-      margin-top: 10px;
-      font-size: clamp(0.9rem, 2.4vw, 1.1rem);
-      letter-spacing: 0.14em;
-      text-transform: lowercase;
-      color: #ff8fa3;
-      text-shadow: 0 0 10px rgba(255, 77, 109, 0.7);
+    .portrait-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 24%;
+      transform: scale(1.14);
+      filter: brightness(1.08) contrast(1.04) saturate(1.08);
+    }
+
+    @keyframes romanticBreath {
+      0%, 100% { transform: scale(0.96); opacity: 0.82; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
     }
 
     /* Subtle Music Toggle Button */
@@ -204,13 +232,15 @@
 <body>
   <div class="top-prompt" id="topPrompt">date ??</div>
 
-  <canvas id="sceneCanvas"></canvas>
-
-  <div class="romantic-message" id="romanticMessage">
-    <div class="lyric-line" id="lyricLine">“i found a love for me...”</div>
-    <div class="love-title">i love you, balkamchi</div>
-    <div class="sub-note">forever &amp; always</div>
+  <!-- Transparent Luminous Portrait Stage -->
+  <div class="portrait-stage" id="portraitStage" aria-hidden="true">
+    <div class="portrait-aura"></div>
+    <div class="portrait-frame">
+      <img class="portrait-img" id="portraitImg" alt="" />
+    </div>
   </div>
+
+  <canvas id="sceneCanvas"></canvas>
 
   <button class="music-toggle" id="musicToggle">♪ perfect — playing</button>
 
@@ -219,7 +249,7 @@
     <button class="btn btn-no" id="noBtn">no</button>
   </div>
 
-  <!-- Optional: If you upload 'perfect.mp3' to your repo, it plays automatically; otherwise the built-in melody plays -->
+  <!-- Optional: If you also upload 'perfect.mp3', it plays automatically; otherwise the built-in melody plays -->
   <audio id="mp3Audio" src="perfect.mp3" loop preload="auto"></audio>
 
   <script>
@@ -229,10 +259,29 @@
     const controls = document.getElementById("controls");
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
-    const romanticMessage = document.getElementById("romanticMessage");
-    const lyricLine = document.getElementById("lyricLine");
+    const portraitStage = document.getElementById("portraitStage");
+    const portraitImg = document.getElementById("portraitImg");
     const musicToggle = document.getElementById("musicToggle");
     const mp3Audio = document.getElementById("mp3Audio");
+
+    // Automatically check common image filenames in your GitHub repository
+    const IMAGE_CANDIDATES = [
+      "photo.jpg",
+      "281096.jpg",
+      "photo.jpeg",
+      "photo.png",
+      "image.jpg",
+      "balkamchi.jpg"
+    ];
+    let imgCandidateIdx = 0;
+
+    function loadNextImageCandidate() {
+      if (imgCandidateIdx < IMAGE_CANDIDATES.length) {
+        portraitImg.src = IMAGE_CANDIDATES[imgCandidateIdx++];
+      }
+    }
+    portraitImg.addEventListener("error", loadNextImageCandidate);
+    loadNextImageCandidate();
 
     const HEART_WORDS = ["love", "balkamchi"];
     const HEART_COLORS = [
@@ -252,13 +301,6 @@
       "#ffd6e0",
       "#f72585",
       "#ffccd5"
-    ];
-
-    const LYRICS = [
-      "“i found a love for me...”",
-      "“darling, just dive right in...”",
-      "“dancing in the dark, with you between my arms...”",
-      "“darling, you look perfect tonight...”"
     ];
 
     // States: "heart" -> "dispersing" -> "romantic"
@@ -285,7 +327,6 @@
     let masterGain = null;
     let isMuted = false;
     let usingMp3 = false;
-    let songTimer = null;
 
     const NOTE = {
       C3: 130.81, D3: 146.83, E3: 164.81, G3: 196.00, A3: 220.00, B3: 246.94,
@@ -293,53 +334,31 @@
       C5: 523.25, D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99
     };
 
-    // 6/8 waltz bars of "Perfect" in G Major (6 eighth-note beats per bar)
     const PERFECT_SCORE = [
-      // Pickup: "I found a"
       { chord: [NOTE.G3, NOTE.D4, NOTE.G4], mel: [[0, NOTE.D4, 1], [1, NOTE.G4, 1]], dur: 2 },
-      // Bar 1: "love... for me" (G)
       { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.B4, 4], [4, NOTE.A4, 1], [5, NOTE.G4, 1]], dur: 6 },
-      // Bar 2: "(me)..." (Em)
       { chord: [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.G4], mel: [[0, NOTE.G4, 3], [3, NOTE.E4, 2], [5, NOTE.D4, 1]], dur: 6 },
-      // Bar 3: "..." (C)
       { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.E4, 3], [3, NOTE.D4, 2], [5, NOTE.C4, 1]], dur: 6 },
-      // Bar 4: "Darling, just" (D)
       { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.Fs4], mel: [[0, NOTE.D4, 4], [4, NOTE.D4, 1], [5, NOTE.G4, 1]], dur: 6 },
 
-      // Bar 5: "dive right in, and" (G)
       { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.B4, 2], [2, NOTE.B4, 1], [3, NOTE.B4, 2], [5, NOTE.A4, 1]], dur: 6 },
-      // Bar 6: "follow my lead" (Em)
       { chord: [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.G4], mel: [[0, NOTE.G4, 2], [2, NOTE.E4, 1], [3, NOTE.G4, 2], [5, NOTE.A4, 1]], dur: 6 },
-      // Bar 7: "(lead)..." (C)
       { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.G4, 3], [3, NOTE.E4, 2], [5, NOTE.D4, 1]], dur: 6 },
-      // Bar 8: "Baby, I'm" (D)
       { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.Fs4], mel: [[0, NOTE.D4, 4], [4, NOTE.B4, 1], [5, NOTE.D5, 1]], dur: 6 },
 
-      // CHORUS: "dancing in the dark, with" (Em)
       { chord: [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.G4], mel: [[0, NOTE.E5, 2], [2, NOTE.D5, 1], [3, NOTE.B4, 2], [5, NOTE.G4, 1]], dur: 6 },
-      // "you between my arms" (C)
       { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.E5, 2], [2, NOTE.D5, 1], [3, NOTE.C5, 2], [5, NOTE.G4, 1]], dur: 6 },
-      // "(arms)..." (G)
       { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.D5, 2], [2, NOTE.B4, 1], [3, NOTE.G4, 2], [5, NOTE.A4, 1]], dur: 6 },
-      // "Barefoot on the" (D)
       { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.Fs4], mel: [[0, NOTE.A4, 4], [4, NOTE.B4, 1], [5, NOTE.D5, 1]], dur: 6 },
 
-      // "grass, listening to our" (Em)
       { chord: [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.G4], mel: [[0, NOTE.E5, 2], [2, NOTE.D5, 1], [3, NOTE.B4, 2], [5, NOTE.G4, 1]], dur: 6 },
-      // "favorite song" (C)
       { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.E5, 2], [2, NOTE.D5, 1], [3, NOTE.C5, 2], [5, NOTE.B4, 1]], dur: 6 },
-      // "(song)..." (G)
       { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.D5, 2], [2, NOTE.B4, 1], [3, NOTE.B4, 2], [5, NOTE.A4, 1]], dur: 6 },
-      // "But you" (D)
       { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.Fs4], mel: [[0, NOTE.A4, 4], [4, NOTE.B4, 1], [5, NOTE.C5, 1]], dur: 6 },
 
-      // "heard it, darling" (G)
       { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.D5, 3], [3, NOTE.B4, 2], [5, NOTE.G4, 1]], dur: 6 },
-      // "you look" (Em)
       { chord: [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.G4], mel: [[0, NOTE.E5, 3], [3, NOTE.D5, 2], [5, NOTE.B4, 1]], dur: 6 },
-      // "perfect to-" (C)
       { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.C5, 2], [2, NOTE.B4, 1], [3, NOTE.A4, 2], [5, NOTE.G4, 1]], dur: 6 },
-      // "-night" (D -> G)
       { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.Fs4], mel: [[0, NOTE.A4, 3], [3, NOTE.G4, 3]], dur: 6 },
       { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.G4, 6]], dur: 6 }
     ];
@@ -375,11 +394,10 @@
 
     function schedulePerfectLoop() {
       if (!audioCtx || isMuted) return;
-      const eighth = 0.315; // 6/8 romantic ballad tempo
+      const eighth = 0.315;
       let cursor = audioCtx.currentTime + 0.06;
 
       for (const bar of PERFECT_SCORE) {
-        // Gentle 6/8 piano arpeggio accompaniment
         if (bar.dur === 6) {
           const pattern = [0, 1, 2, 3, 2, 1];
           pattern.forEach((chordIdx, step) => {
@@ -387,7 +405,6 @@
             playWarmNote(freq, cursor + step * eighth, eighth * 1.9, 0.055, false);
           });
         }
-        // Expressive melody line
         for (const [offset, freq, len] of bar.mel) {
           playWarmNote(freq, cursor + offset * eighth, len * eighth * 1.15, 0.14, true);
         }
@@ -395,13 +412,12 @@
       }
 
       const totalMs = (cursor - audioCtx.currentTime) * 1000;
-      songTimer = setTimeout(schedulePerfectLoop, Math.max(500, totalMs - 120));
+      setTimeout(schedulePerfectLoop, Math.max(500, totalMs - 120));
     }
 
     function startRomanticMusic() {
       musicToggle.classList.add("active");
 
-      // Try custom perfect.mp3 first if uploaded in the repository
       mp3Audio.volume = 0.85;
       const playAttempt = mp3Audio.play();
       if (playAttempt !== undefined) {
@@ -410,7 +426,6 @@
             usingMp3 = true;
           })
           .catch(() => {
-            // Fallback to built-in Web Audio arrangement of Ed Sheeran's "Perfect"
             usingMp3 = false;
             initWebAudioSong();
           });
@@ -441,7 +456,7 @@
     });
 
     // =========================================================
-    // VISUAL SCENE: HEART -> DISPERSE -> STARLIT ROMANTIC FINALE
+    // VISUAL SCENE: HEART -> DISPERSE -> PORTRAIT + "LOVE YOU" HEART
     // =========================================================
     function getViewportSize() {
       return {
@@ -508,7 +523,7 @@
       });
     }
 
-    // Build Starlit Sky + Intertwined Glowing Hearts & Infinity Ring of "love you"
+    // Build Starlit Sky & Luminous "love you" Heart Frame around the Portrait
     function buildRomanticFinale() {
       const { width, height } = getViewportSize();
       const cx = width / 2;
@@ -516,7 +531,7 @@
 
       // 1. Twinkling Stars
       stars = [];
-      for (let i = 0; i < 140; i++) {
+      for (let i = 0; i < 150; i++) {
         stars.push({
           x: Math.random() * width,
           y: Math.random() * height,
@@ -528,7 +543,7 @@
 
       // 2. Floating Rose-Gold & Crimson Bokeh Embers
       floatingEmbers = [];
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 46; i++) {
         floatingEmbers.push({
           x: Math.random() * width,
           y: Math.random() * height,
@@ -540,51 +555,40 @@
         });
       }
 
-      // 3. Intertwined Twin Hearts + Infinity Halo made of "love you"
+      // 3. Multi-layered Glowing "love you" Heart Framing the Portrait
       const targets = [];
       const minDim = Math.min(width, height);
-      const heartScale = minDim / 34;
+      const frameScale = Math.min((width * 0.92) / 32, (height * 0.84) / 30);
+      const heartCenterY = cy + frameScale * 1.9;
 
-      // Twin overlapping hearts (left & right tilted gently together)
-      const twinSpecs = [
-        { offsetX: -heartScale * 2.2, offsetY: heartScale * 0.8, tilt: -0.14, scale: 0.92 },
-        { offsetX: heartScale * 2.2, offsetY: heartScale * 0.8, tilt: 0.14, scale: 0.92 }
-      ];
-
-      twinSpecs.forEach((spec, sIdx) => {
-        const count = 64;
-        const cosT = Math.cos(spec.tilt);
-        const sinT = Math.sin(spec.tilt);
+      const heartLayers = [0.82, 0.91, 1.0];
+      heartLayers.forEach((layerScale, lIdx) => {
+        const count = Math.floor(48 + layerScale * 30);
+        const offset = (lIdx % 2) * (Math.PI / count);
         for (let i = 0; i < count; i++) {
-          const t = (i / count) * Math.PI * 2;
+          const t = (i / count) * Math.PI * 2 + offset;
           const pt = heartPoint(t);
-          const rx = pt.x * heartScale * spec.scale;
-          const ry = pt.y * heartScale * spec.scale;
-          const tx = cx + spec.offsetX + (rx * cosT - ry * sinT);
-          const ty = cy + spec.offsetY + (rx * sinT + ry * cosT);
-
           targets.push({
-            tx,
-            ty,
-            color: ROMANTIC_COLORS[(i + sIdx * 2) % ROMANTIC_COLORS.length],
-            fontSize: Math.max(9, Math.min(13, Math.round(minDim / 56))),
-            orbitAngle: t,
+            tx: cx + pt.x * frameScale * layerScale,
+            ty: heartCenterY + pt.y * frameScale * layerScale,
+            color: ROMANTIC_COLORS[(i + lIdx * 2) % ROMANTIC_COLORS.length],
+            fontSize: Math.max(9, Math.min(13, Math.round(minDim / 52))),
             isHalo: false
           });
         }
       });
 
-      // Outer luminous "love you" halo ring framing the message
-      const haloCount = 54;
-      const haloRx = Math.min(width * 0.44, 340);
-      const haloRy = Math.min(height * 0.36, 260);
+      // Soft outer orbiting "love you" halo ring
+      const haloCount = 44;
+      const haloRx = Math.min(width * 0.45, 360);
+      const haloRy = Math.min(height * 0.42, 330);
       for (let i = 0; i < haloCount; i++) {
         const ang = (i / haloCount) * Math.PI * 2;
         targets.push({
           tx: cx + Math.cos(ang) * haloRx,
           ty: cy + Math.sin(ang) * haloRy,
           color: ROMANTIC_COLORS[(i + 1) % ROMANTIC_COLORS.length],
-          fontSize: Math.max(9, Math.min(12, Math.round(minDim / 62))),
+          fontSize: Math.max(9, Math.min(12, Math.round(minDim / 60))),
           orbitAngle: ang,
           isHalo: true,
           haloRx,
@@ -605,7 +609,7 @@
           arrived: false,
           speed: 520 + Math.random() * 240,
           isHalo: t.isHalo,
-          orbitAngle: t.orbitAngle,
+          orbitAngle: t.orbitAngle || 0,
           haloRx: t.haloRx || 0,
           haloRy: t.haloRy || 0
         };
@@ -647,7 +651,6 @@
     yesBtn.addEventListener("click", () => {
       if (phase !== "heart") return;
 
-      // Start Ed Sheeran's "Perfect" immediately on user click
       startRomanticMusic();
 
       topPrompt.classList.add("hidden-ui");
@@ -740,32 +743,26 @@
           romanticStartTime = now;
           lastShootingStarTime = now;
           setTimeout(() => {
-            romanticMessage.classList.add("visible");
-          }, 900);
+            portraitStage.classList.add("visible");
+          }, 650);
         }
       }
 
-      // PHASE 2: Starlit Night, Shooting Stars, & Glowing "love you" Twin Hearts + Message
+      // PHASE 2: Starlit Night, Shooting Stars, Transparent Portrait & "love you" Heart Frame
       else if (phase === "romantic") {
         const romElapsed = (now - romanticStartTime) / 1000;
         const fadeIn = Math.min(1, romElapsed / 2.2);
 
-        // Soft midnight-crimson nebula glow in the center
+        // Soft rose-crimson nebula glow behind the portrait
         const bgGrad = ctx.createRadialGradient(
           width / 2, height / 2, 10,
           width / 2, height / 2, Math.max(width, height) * 0.65
         );
-        bgGrad.addColorStop(0, `rgba(95, 10, 35, ${0.34 * fadeIn})`);
-        bgGrad.addColorStop(0.55, `rgba(35, 3, 18, ${0.22 * fadeIn})`);
+        bgGrad.addColorStop(0, `rgba(120, 18, 48, ${0.38 * fadeIn})`);
+        bgGrad.addColorStop(0.55, `rgba(40, 4, 20, ${0.22 * fadeIn})`);
         bgGrad.addColorStop(1, "rgba(3, 0, 5, 0)");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, width, height);
-
-        // Cycle romantic lyrics smoothly every 5.5 seconds
-        const lyricIdx = Math.floor(romElapsed / 5.5) % LYRICS.length;
-        if (lyricLine.textContent !== LYRICS[lyricIdx]) {
-          lyricLine.textContent = LYRICS[lyricIdx];
-        }
 
         // Twinkling stars
         for (const s of stars) {
@@ -830,14 +827,14 @@
           ctx.restore();
         }
 
-        // Stream "love you" words into the twin intertwined hearts & outer halo
+        // Stream "love you" words into the glowing heart frame around the portrait
         for (let b = 0; b < 3; b++) {
           if (romanticSpawnQueue.length > 0) {
             romanticWords.push(romanticSpawnQueue.shift());
           }
         }
 
-        const waltzPulse = 1 + 0.03 * Math.sin(romElapsed * 2.1);
+        const waltzPulse = 1 + 0.028 * Math.sin(romElapsed * 2.1);
 
         for (const rw of romanticWords) {
           if (!rw.arrived) {
@@ -854,7 +851,6 @@
               rw.y += (dy / dist) * step;
             }
           } else if (rw.isHalo) {
-            // Outer halo slowly orbits around the centerpiece message
             rw.orbitAngle += 0.14 * dt;
             rw.x = width / 2 + Math.cos(rw.orbitAngle) * rw.haloRx;
             rw.y = height / 2 + Math.sin(rw.orbitAngle) * rw.haloRy;
