@@ -11,26 +11,32 @@
       padding: 0;
     }
 
-    body {
+    html, body {
+      width: 100%;
+      height: 100%;
       background-color: #000000;
       color: #ffffff;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      height: 100dvh;
-      width: 100vw;
       overflow: hidden;
+      user-select: none;
+    }
+
+    body {
+      height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       padding: 20px 16px 28px;
-      user-select: none;
     }
 
     #sceneCanvas {
       position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       display: block;
       z-index: 1;
       pointer-events: none;
@@ -143,7 +149,6 @@
       "#ff8fa3"
     ];
 
-    // States: "heart" -> "dispersing" -> "rose"
     let phase = "heart";
     let noClickCount = 0;
 
@@ -156,7 +161,13 @@
     let disperseStartTime = 0;
     let roseStartTime = 0;
 
-    // Parametric heart curve
+    function getViewportSize() {
+      return {
+        width: window.innerWidth || document.documentElement.clientWidth || 800,
+        height: window.innerHeight || document.documentElement.clientHeight || 600
+      };
+    }
+
     function heartPoint(t) {
       const x = 16 * Math.pow(Math.sin(t), 3);
       const y = -(
@@ -169,8 +180,7 @@
     }
 
     function getHeartMetrics() {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const { width, height } = getViewportSize();
       const baseScale = Math.min((width * 0.94) / 32, (height * 0.78) / 30);
       const centerX = width / 2;
       const centerY = height / 2 + baseScale * 1.5;
@@ -192,7 +202,6 @@
           const normalizedT = t <= Math.PI ? t / Math.PI : (2 * Math.PI - t) / Math.PI;
           const revealDelay = normalizedT * 2.5 + layerIdx * 0.11;
 
-          // Outward dispersion parameters from center of heart
           const outAngle = Math.atan2(pt.y + 1.5, pt.x) + (Math.random() - 0.5) * 0.25;
           const outSpeed = 240 + (1 - layerScale) * 220 + Math.random() * 210;
           const outDelay = (1 - layerScale) * 0.85 + Math.random() * 0.45;
@@ -217,10 +226,8 @@
       });
     }
 
-    // Build target coordinates for a rose made entirely of "love you"
     function buildRoseTargets() {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const { width, height } = getViewportSize();
       const unit = Math.min(width * 0.44, height * 0.28);
       const fx = width / 2;
       const fy = height * 0.35;
@@ -228,8 +235,6 @@
 
       const targets = [];
 
-      // 1. Rose Blossom (Concentric layered petals + tight inner spiral bud)
-      // Inner spiral core
       const spiralPoints = 34;
       for (let i = 0; i < spiralPoints; i++) {
         const frac = i / spiralPoints;
@@ -244,7 +249,6 @@
         });
       }
 
-      // Layered concentric petal rings
       const petalRings = [
         { radius: 0.34, petals: 5, phase: 0.2, count: 44, colors: ["#b3001b", "#e60026", "#ff1e42"], sizeScale: 0.88 },
         { radius: 0.52, petals: 6, phase: 1.1, count: 60, colors: ["#c9184a", "#ff1e38", "#ff4d6d"], sizeScale: 0.94 },
@@ -268,7 +272,6 @@
         }
       });
 
-      // Green calyx / sepals right beneath the flower head
       const sepalAngles = [Math.PI * 0.35, Math.PI * 0.5, Math.PI * 0.65];
       sepalAngles.forEach((ang, sIdx) => {
         for (let step = 1; step <= 3; step++) {
@@ -283,7 +286,6 @@
         }
       });
 
-      // 2. Green Stem
       const stemTopY = fy + rMax * 0.76;
       const stemLength = unit * 1.18;
       const stemSteps = 26;
@@ -300,7 +302,6 @@
         });
       }
 
-      // 3. Left & Right Rose Leaves
       function addLeaf(attachFrac, angle, length, maxWidth, baseOrder) {
         const ax = fx + Math.sin(attachFrac * Math.PI) * (unit * 0.05) - attachFrac * (unit * 0.03);
         const ay = stemTopY + attachFrac * stemLength;
@@ -329,11 +330,9 @@
         }
       }
 
-      // Left leaf & Right leaf
       addLeaf(0.36, -2.42, unit * 0.58, unit * 0.22, 35);
       addLeaf(0.58, -0.68, unit * 0.62, unit * 0.23, 50);
 
-      // Sort by assembly order so the rose builds organically
       targets.sort((a, b) => a.order - b.order);
 
       const baseFontSize = Math.max(8, Math.min(12, Math.round(unit / 18)));
@@ -361,15 +360,13 @@
     }
 
     function resizeCanvas() {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const { width, height } = getViewportSize();
       const dpr = window.devicePixelRatio || 1;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    // Pressing "no" makes "yes" keep getting bigger
     noBtn.addEventListener("click", () => {
       noClickCount++;
       const newFontRem = 1.15 + noClickCount * 0.52;
@@ -380,7 +377,6 @@
       yesBtn.style.padding = `${padV}px ${padH}px`;
     });
 
-    // Pressing "yes" starts Phase 1 (all heart words go out) -> Phase 2 ("love you" makes a rose)
     yesBtn.addEventListener("click", () => {
       if (phase !== "heart") return;
 
@@ -392,7 +388,6 @@
       const pulse = 1 + 0.025 * Math.sin(elapsed * 2.7);
       const scale = baseScale * pulse;
 
-      // Snapshot current positions of all heart words before dispersing them outward
       for (const p of heartParticles) {
         p.x = centerX + p.bx * scale;
         p.y = centerY + p.by * scale;
@@ -414,7 +409,6 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      // PHASE 1A: Heart shape beating on screen
       if (phase === "heart") {
         const pulse = 1 + 0.025 * Math.sin(elapsed * 2.7);
         const scale = baseScale * pulse;
@@ -436,10 +430,7 @@
           ctx.fillText(p.word, px, py);
           ctx.restore();
         }
-      }
-
-      // PHASE 1B: Words from heart keep coming out until ALL words go out
-      else if (phase === "dispersing") {
+      } else if (phase === "dispersing") {
         const disperseElapsed = (now - disperseStartTime) / 1000;
         let remainingCount = 0;
 
@@ -447,14 +438,12 @@
           if (p.gone) continue;
 
           if (disperseElapsed >= p.outDelay) {
-            // Accelerate outward off the screen
             p.vx *= 1 + 1.35 * dt;
             p.vy *= 1 + 1.35 * dt;
             p.x += p.vx * dt;
             p.y += p.vy * dt;
           }
 
-          // Check if word has completely exited the viewport
           if (p.x < -90 || p.x > width + 90 || p.y < -90 || p.y > height + 90) {
             p.gone = true;
             continue;
@@ -471,19 +460,14 @@
           ctx.restore();
         }
 
-        // Once EVERY single word from the heart has gone out, start building the rose
         if (remainingCount === 0) {
           buildRoseTargets();
           phase = "rose";
           roseStartTime = now;
         }
-      }
-
-      // PHASE 2: "love you" keeps coming in and forms a rose
-      else if (phase === "rose") {
+      } else if (phase === "rose") {
         const roseElapsed = (now - roseStartTime) / 1000;
 
-        // Release a steady stream of "love you" words every frame until the rose is complete
         const batchSize = 3;
         for (let b = 0; b < batchSize; b++) {
           if (roseSpawnQueue.length > 0) {
@@ -502,20 +486,17 @@
               rp.y = rp.ty;
               rp.arrived = true;
             } else {
-              // Smoothly steer and glide into exact rose position
               const moveStep = Math.min(dist, rp.speed * dt + dist * 4.5 * dt);
               rp.x += (dx / dist) * moveStep;
               rp.y += (dy / dist) * moveStep;
             }
           }
 
-          // Subtle living shimmer once settled in the rose
           const breatheX = rp.arrived ? Math.cos(roseElapsed * 2.2 + rp.phaseOffset) * 0.9 : 0;
           const breatheY = rp.arrived ? Math.sin(roseElapsed * 2.2 + rp.phaseOffset) * 0.9 : 0;
 
           ctx.save();
           ctx.font = `700 ${rp.fontSize}px "Segoe UI", sans-serif`;
-          // Thin dark backing keeps overlapping "love you" words crisp and readable
           ctx.lineWidth = 2.4;
           ctx.strokeStyle = "rgba(0, 0, 0, 0.78)";
           ctx.strokeText("love you", rp.x + breatheX, rp.y + breatheY);
