@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Love & Balkamchi</title>
+  <title>UNI</title>
   <style>
     * {
       box-sizing: border-box;
@@ -232,35 +232,6 @@
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-7px); }
     }
-
-    /* Subtle Music Toggle Button */
-    .music-toggle {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 20;
-      background: rgba(35, 6, 18, 0.72);
-      color: #ffd6e0;
-      border: 1px solid rgba(255, 143, 163, 0.48);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.6s ease, background-color 0.25s ease;
-    }
-
-    .music-toggle.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .music-toggle:hover {
-      background: rgba(255, 77, 109, 0.28);
-    }
   </style>
 </head>
 <body>
@@ -277,14 +248,12 @@
 
   <canvas id="sceneCanvas"></canvas>
 
-  <button class="music-toggle" id="musicToggle">♪ till i met you — playing</button>
-
   <div class="controls" id="controls">
     <button class="btn btn-yes" id="yesBtn">yes</button>
     <button class="btn btn-no" id="noBtn">no</button>
   </div>
 
-  <audio id="mp3Audio" src="till-i-met-you.mp3" loop preload="auto"></audio>
+  <audio id="bgAudio" loop preload="auto"></audio>
 
   <script>
     const canvas = document.getElementById("sceneCanvas");
@@ -295,8 +264,7 @@
     const noBtn = document.getElementById("noBtn");
     const coupleStage = document.getElementById("coupleStage");
     const coupleImg = document.getElementById("coupleImg");
-    const musicToggle = document.getElementById("musicToggle");
-    const mp3Audio = document.getElementById("mp3Audio");
+    const bgAudio = document.getElementById("bgAudio");
 
     // =========================================================
     // AUTOMATIC SHADOW CUTOUT LOADER & TRANSPARENCY CLEANER
@@ -336,7 +304,6 @@
         const cornerOffsets = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
         if (cornerOffsets.some((idx) => data[idx + 3] < 200)) return;
 
-        // Remove white background & white enclosed gap while preserving shadow & warm rim-light
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i];
           const g = data[i + 1];
@@ -374,10 +341,61 @@
 
     loadCandidateList(IMAGE_CANDIDATES);
 
+    // =========================================================
+    // AUTOMATIC MP3 LOADER FOR UPLOADED REPOSITORY AUDIO
+    // =========================================================
+    let audioCandidates = [
+      "song.mp3",
+      "music.mp3",
+      "audio.mp3",
+      "video_1.mp3",
+      "281142.mp3",
+      "uni.mp3",
+      "love.mp3",
+      "balkamchi.mp3"
+    ];
+    let audioIdx = 0;
+    let audioUnlocked = false;
+    let audioResolved = false;
+
+    function tryNextAudio() {
+      if (audioResolved || audioIdx >= audioCandidates.length) return;
+      const nextSrc = audioCandidates[audioIdx++];
+      bgAudio.src = nextSrc;
+      bgAudio.load();
+      if (audioUnlocked) {
+        bgAudio.play().catch(() => {});
+      }
+    }
+
+    bgAudio.addEventListener("canplay", () => {
+      audioResolved = true;
+    });
+
+    bgAudio.addEventListener("error", () => {
+      if (!audioResolved) {
+        tryNextAudio();
+      }
+    });
+
+    // Preload candidate audio right away
+    tryNextAudio();
+
+    // Auto-discover the exact uploaded .mp3 and image files in BMarak/surprise
     fetch("https://api.github.com/repos/BMarak/surprise/contents/")
       .then((res) => (res.ok ? res.json() : []))
       .then((files) => {
         if (!Array.isArray(files)) return;
+
+        const repoAudio = files
+          .filter((f) => /\.(mp3|m4a|wav|ogg|aac)$/i.test(f.name))
+          .map((f) => f.name);
+        if (repoAudio.length > 0 && !audioResolved) {
+          audioCandidates = [...new Set([...repoAudio, ...audioCandidates])];
+          audioIdx = 0;
+          tryNextAudio();
+        }
+
         const repoImgs = files
           .filter((f) => /\.(png|jpe?g|webp)$/i.test(f.name))
           .map((f) => f.name);
@@ -387,210 +405,19 @@
       })
       .catch(() => {});
 
-    // =========================================================
-    // ANGELINE QUINTO - "TILL I MET YOU" (High-Key Climax)
-    // =========================================================
-    let audioCtx = null;
-    let masterGain = null;
-    let isMuted = false;
-    let usingMp3 = false;
-
-    const NOTE = {
-      Bb2: 116.54, C3: 130.81, D3: 146.83, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08,
-      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16,
-      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33
-    };
-
-    const TILL_I_MET_YOU_HIGH_SCORE = [
-      {
-        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
-        mel: [[0, NOTE.C5, 1], [1, NOTE.D5, 1]],
-        dur: 2
-      },
-      {
-        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
-        mel: [[0, NOTE.F5, 4], [4, NOTE.E5, 1], [5, NOTE.F5, 1], [6, NOTE.G5, 1], [7, NOTE.A5, 1]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.A3, NOTE.E4, NOTE.A4, NOTE.C5],
-        mel: [[0, NOTE.E5, 4], [4, NOTE.D5, 1], [5, NOTE.C5, 1], [6, NOTE.D5, 1], [7, NOTE.E5, 1]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.Bb2, NOTE.F3, NOTE.Bb3, NOTE.D4],
-        mel: [[0, NOTE.D5, 4], [4, NOTE.C5, 1], [5, NOTE.D5, 1], [6, NOTE.E5, 1], [7, NOTE.F5, 1]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4],
-        mel: [[0, NOTE.C5, 3], [3, NOTE.Bb4, 1], [4, NOTE.A4, 1], [5, NOTE.G4, 1], [6, NOTE.A4, 1], [7, NOTE.Bb4, 1]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
-        mel: [[0, NOTE.C5, 4], [4, NOTE.A4, 1], [5, NOTE.C5, 1], [6, NOTE.F5, 2]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.F4],
-        mel: [[0, NOTE.E5, 3], [3, NOTE.D5, 1], [4, NOTE.C5, 4]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.Bb4],
-        mel: [[0, NOTE.Bb4, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 2], [4, NOTE.D5, 1], [5, NOTE.C5, 1], [6, NOTE.Bb4, 1], [7, NOTE.A4, 1]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4],
-        mel: [[0, NOTE.G4, 6], [6, NOTE.C5, 1], [7, NOTE.D5, 1]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
-        mel: [[0, NOTE.C5, 4], [4, NOTE.A4, 1], [5, NOTE.C5, 1], [6, NOTE.A5, 2]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.F4],
-        mel: [[0, NOTE.G5, 3], [3, NOTE.F5, 1], [4, NOTE.D5, 4]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.G3, NOTE.D4, NOTE.Bb4, NOTE.D5],
-        mel: [[0, NOTE.Bb4, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 2], [4, NOTE.F5, 2], [6, NOTE.E5, 2]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
-        mel: [[0, NOTE.F5, 8]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.Bb2, NOTE.F3, NOTE.D4, NOTE.F4],
-        mel: [[0, NOTE.D5, 4], [4, NOTE.C5, 4]],
-        dur: 8
-      }
-    ];
-
-    function playHighBalladNote(freq, startTimeSec, durationSec, volume, isMelody, addVibrato) {
-      if (!audioCtx || !masterGain) return;
-
-      const oscMain = audioCtx.createOscillator();
-      const oscShimmer = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const noteGain = audioCtx.createGain();
-      const shimmerGain = audioCtx.createGain();
-
-      oscMain.type = isMelody ? "triangle" : "sine";
-      oscShimmer.type = "sine";
-      oscMain.frequency.setValueAtTime(freq, startTimeSec);
-      oscShimmer.frequency.setValueAtTime(freq * (isMelody ? 2 : 1.002), startTimeSec);
-
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(isMelody ? 3400 : 1200, startTimeSec);
-
-      shimmerGain.gain.setValueAtTime(isMelody ? 0.24 : 0.32, startTimeSec);
-
-      if (isMelody && addVibrato) {
-        const vibOsc = audioCtx.createOscillator();
-        const vibGain = audioCtx.createGain();
-        vibOsc.frequency.setValueAtTime(5.2, startTimeSec);
-        vibGain.gain.setValueAtTime(0, startTimeSec);
-        vibGain.gain.linearRampToValueAtTime(freq * 0.006, startTimeSec + 0.35);
-        vibOsc.connect(vibGain);
-        vibGain.connect(oscMain.frequency);
-        vibGain.connect(oscShimmer.frequency);
-        vibOsc.start(startTimeSec);
-        vibOsc.stop(startTimeSec + durationSec + 0.5);
-      }
-
-      noteGain.gain.setValueAtTime(0.0001, startTimeSec);
-      noteGain.gain.linearRampToValueAtTime(volume, startTimeSec + 0.05);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, startTimeSec + durationSec + 0.48);
-
-      oscMain.connect(filter);
-      oscShimmer.connect(shimmerGain);
-      shimmerGain.connect(filter);
-      filter.connect(noteGain);
-      noteGain.connect(masterGain);
-
-      oscMain.start(startTimeSec);
-      oscShimmer.start(startTimeSec);
-      oscMain.stop(startTimeSec + durationSec + 0.55);
-      oscShimmer.stop(startTimeSec + durationSec + 0.55);
-    }
-
-    function scheduleTillIMetYouLoop() {
-      if (!audioCtx || isMuted) return;
-      const eighth = 0.405;
-      let cursor = audioCtx.currentTime + 0.06;
-
-      for (const bar of TILL_I_MET_YOU_HIGH_SCORE) {
-        if (bar.dur === 8) {
-          const pattern = [0, 1, 2, 3, 2, 1, 2, 3];
-          pattern.forEach((chordIdx, step) => {
-            const freq = bar.chord[chordIdx % bar.chord.length];
-            playHighBalladNote(freq, cursor + step * eighth, eighth * 2.15, 0.052, false, false);
-          });
-        }
-        for (const [offset, freq, len] of bar.mel) {
-          playHighBalladNote(
-            freq,
-            cursor + offset * eighth,
-            len * eighth * 1.2,
-            0.145,
-            true,
-            len >= 3
-          );
-        }
-        cursor += bar.dur * eighth;
-      }
-
-      const totalMs = (cursor - audioCtx.currentTime) * 1000;
-      setTimeout(scheduleTillIMetYouLoop, Math.max(500, totalMs - 140));
-    }
-
-    function startRomanticMusic() {
-      musicToggle.classList.add("active");
-
-      mp3Audio.volume = 0.85;
-      const playAttempt = mp3Audio.play();
+    function startUploadedMp3() {
+      audioUnlocked = true;
+      bgAudio.volume = 0.92;
+      bgAudio.loop = true;
+      const playAttempt = bgAudio.play();
       if (playAttempt !== undefined) {
-        playAttempt
-          .then(() => {
-            usingMp3 = true;
-          })
-          .catch(() => {
-            usingMp3 = false;
-            initWebAudioSong();
-          });
-      } else {
-        initWebAudioSong();
+        playAttempt.catch(() => {
+          if (!audioResolved) {
+            tryNextAudio();
+          }
+        });
       }
     }
-
-    function initWebAudioSong() {
-      if (audioCtx) return;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      audioCtx = new AudioContextClass();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.86, audioCtx.currentTime);
-      masterGain.connect(audioCtx.destination);
-      scheduleTillIMetYouLoop();
-    }
-
-    musicToggle.addEventListener("click", () => {
-      isMuted = !isMuted;
-      if (usingMp3) {
-        mp3Audio.muted = isMuted;
-      } else if (audioCtx && masterGain) {
-        masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.86, audioCtx.currentTime, 0.08);
-      }
-      musicToggle.textContent = isMuted ? "♪ till i met you — muted" : "♪ till i met you — playing";
-    });
 
     // =========================================================
     // VISUAL SCENE: HEART -> DISPERSE -> TWIN LIGHTS & SHADOW
@@ -829,7 +656,7 @@
     yesBtn.addEventListener("click", () => {
       if (phase !== "heart") return;
 
-      startRomanticMusic();
+      startUploadedMp3();
 
       topPrompt.classList.add("hidden-ui");
       controls.classList.add("hidden-ui");
@@ -849,7 +676,6 @@
       disperseStartTime = performance.now();
     });
 
-    // Two converging lights representing "us" uniting behind the shadow silhouette
     function drawUsLights(cx, cy, romElapsed, fadeIn) {
       const mergeProgress = Math.min(1, romElapsed / 3.2);
       const ease = 1 - Math.pow(1 - mergeProgress, 3);
