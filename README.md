@@ -120,85 +120,6 @@
       transform: scale(0.96);
     }
 
-    /* Translucent Romantic Color Bloom Centerpiece Inside the Heart */
-    .romantic-centerpiece {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -48%) scale(0.84);
-      width: clamp(240px, 58vw, 390px);
-      height: clamp(240px, 58vw, 390px);
-      z-index: 3;
-      pointer-events: none;
-      opacity: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      mix-blend-mode: screen;
-      transition:
-        opacity 3.2s ease-in-out,
-        transform 3.6s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .romantic-centerpiece.visible {
-      opacity: 0.95;
-      transform: translate(-50%, -50%) scale(1);
-    }
-
-    .color-halo {
-      position: absolute;
-      inset: -18%;
-      border-radius: 50%;
-      background: radial-gradient(
-        circle,
-        rgba(255, 209, 102, 0.34) 0%,
-        rgba(255, 77, 109, 0.42) 34%,
-        rgba(247, 37, 133, 0.24) 60%,
-        rgba(6, 0, 8, 0) 76%
-      );
-      filter: blur(20px);
-      animation: romanticPulse 4.4s ease-in-out infinite;
-    }
-
-    .romantic-art-svg {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      filter: drop-shadow(0 0 22px rgba(255, 117, 143, 0.65));
-      animation: gentleFloat 5.2s ease-in-out infinite;
-    }
-
-    .spin-slow {
-      transform-origin: 150px 150px;
-      animation: slowRotate 26s linear infinite;
-    }
-
-    .spin-reverse {
-      transform-origin: 150px 150px;
-      animation: slowRotateReverse 34s linear infinite;
-    }
-
-    @keyframes romanticPulse {
-      0%, 100% { transform: scale(0.94); opacity: 0.82; }
-      50% { transform: scale(1.08); opacity: 1; }
-    }
-
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0px) scale(0.98); }
-      50% { transform: translateY(-6px) scale(1.02); }
-    }
-
-    @keyframes slowRotate {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes slowRotateReverse {
-      from { transform: rotate(360deg); }
-      to { transform: rotate(0deg); }
-    }
-
     /* Subtle Music Toggle Button */
     .music-toggle {
       position: fixed;
@@ -232,95 +153,17 @@
 <body>
   <div class="top-prompt" id="topPrompt">date ??</div>
 
-  <!-- Luminous Translucent Romantic Color Bloom Inside the Heart -->
-  <div class="romantic-centerpiece" id="romanticCenterpiece" aria-hidden="true">
-    <div class="color-halo"></div>
-    <svg class="romantic-art-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.92" />
-          <stop offset="32%" stop-color="#ff8fa3" stop-opacity="0.72" />
-          <stop offset="68%" stop-color="#f72585" stop-opacity="0.35" />
-          <stop offset="100%" stop-color="#ff1e42" stop-opacity="0" />
-        </radialGradient>
-
-        <linearGradient id="petalRoseGold" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ffd6e0" stop-opacity="0.62" />
-          <stop offset="50%" stop-color="#ff4d6d" stop-opacity="0.45" />
-          <stop offset="100%" stop-color="#b5179e" stop-opacity="0.22" />
-        </linearGradient>
-
-        <linearGradient id="petalCrimson" x1="100%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#ffb3c1" stop-opacity="0.58" />
-          <stop offset="55%" stop-color="#ff1e42" stop-opacity="0.42" />
-          <stop offset="100%" stop-color="#7209b7" stop-opacity="0.18" />
-        </linearGradient>
-
-        <linearGradient id="heartSilk" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#fff0f3" stop-opacity="0.82" />
-          <stop offset="45%" stop-color="#ff758f" stop-opacity="0.65" />
-          <stop offset="100%" stop-color="#ff1e42" stop-opacity="0.42" />
-        </linearGradient>
-      </defs>
-
-      <!-- Warm Champagne & Rose-Pink Light Core -->
-      <circle cx="150" cy="150" r="125" fill="url(#coreGlow)" />
-
-      <!-- Outer Translucent Blooming Lotus / Rose Petals -->
-      <g class="spin-slow">
-        <path d="M150 38 C178 78, 182 118, 150 150 C118 118, 122 78, 150 38 Z" fill="url(#petalRoseGold)" />
-        <path d="M150 262 C178 222, 182 182, 150 150 C118 182, 122 222, 150 262 Z" fill="url(#petalRoseGold)" />
-        <path d="M38 150 C78 122, 118 118, 150 150 C118 182, 78 178, 38 150 Z" fill="url(#petalRoseGold)" />
-        <path d="M262 150 C222 122, 182 118, 150 150 C182 182, 222 178, 262 150 Z" fill="url(#petalRoseGold)" />
-
-        <path d="M71 71 C112 80, 138 106, 150 150 C106 138, 80 112, 71 71 Z" fill="url(#petalCrimson)" />
-        <path d="M229 229 C188 220, 162 194, 150 150 C194 162, 220 188, 229 229 Z" fill="url(#petalCrimson)" />
-        <path d="M229 71 C220 112, 194 138, 150 150 C162 106, 188 80, 229 71 Z" fill="url(#petalCrimson)" />
-        <path d="M71 229 C80 188, 106 162, 150 150 C138 194, 112 220, 71 229 Z" fill="url(#petalCrimson)" />
-      </g>
-
-      <!-- Inner Counter-Rotating Blush & Magenta Petals -->
-      <g class="spin-reverse">
-        <ellipse cx="150" cy="108" rx="22" ry="44" fill="url(#petalCrimson)" />
-        <ellipse cx="150" cy="192" rx="22" ry="44" fill="url(#petalCrimson)" />
-        <ellipse cx="108" cy="150" rx="44" ry="22" fill="url(#petalRoseGold)" />
-        <ellipse cx="192" cy="150" rx="44" ry="22" fill="url(#petalRoseGold)" />
-      </g>
-
-      <!-- Delicate Luminous Silk Heart Silhouette at the Center -->
-      <path
-        d="M150 198
-           C150 198, 96 162, 96 125
-           C96 105, 112 91, 130 91
-           C140 91, 147 96, 150 103
-           C153 96, 160 91, 170 91
-           C188 91, 204 105, 204 125
-           C204 162, 150 198, 150 198 Z"
-        fill="url(#heartSilk)"
-        stroke="#ffe5ec"
-        stroke-width="1.4"
-        stroke-opacity="0.75"
-      />
-
-      <!-- Soft Golden-Pink Sparkles -->
-      <circle cx="118" cy="104" r="2.2" fill="#fff3b0" opacity="0.9" />
-      <circle cx="185" cy="112" r="1.8" fill="#ffd6e0" opacity="0.85" />
-      <circle cx="150" cy="76" r="2.4" fill="#fff0f3" opacity="0.9" />
-      <circle cx="112" cy="176" r="1.8" fill="#ffb3c1" opacity="0.8" />
-      <circle cx="188" cy="174" r="2.1" fill="#fff3b0" opacity="0.85" />
-    </svg>
-  </div>
-
   <canvas id="sceneCanvas"></canvas>
 
-  <button class="music-toggle" id="musicToggle">♪ perfect — playing</button>
+  <button class="music-toggle" id="musicToggle">♪ till i met you — playing</button>
 
   <div class="controls" id="controls">
     <button class="btn btn-yes" id="yesBtn">yes</button>
     <button class="btn btn-no" id="noBtn">no</button>
   </div>
 
-  <audio id="mp3Audio" src="perfect.mp3" loop preload="auto"></audio>
+  <!-- Optional: If you upload 'till-i-met-you.mp3' to your repo, it plays automatically; otherwise the built-in melody plays -->
+  <audio id="mp3Audio" src="till-i-met-you.mp3" loop preload="auto"></audio>
 
   <script>
     const canvas = document.getElementById("sceneCanvas");
@@ -329,12 +172,11 @@
     const controls = document.getElementById("controls");
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
-    const romanticCenterpiece = document.getElementById("romanticCenterpiece");
     const musicToggle = document.getElementById("musicToggle");
     const mp3Audio = document.getElementById("mp3Audio");
 
     // =========================================================
-    // ED SHEERAN - "PERFECT" (Web Audio Piano & Warm Pad Engine)
+    // ANGELINE QUINTO - "TILL I MET YOU" (Piano & Pad Engine)
     // =========================================================
     let audioCtx = null;
     let masterGain = null;
@@ -342,41 +184,45 @@
     let usingMp3 = false;
 
     const NOTE = {
-      C3: 130.81, D3: 146.83, E3: 164.81, G3: 196.00, A3: 220.00, B3: 246.94,
-      C4: 261.63, D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392.00, A4: 440.00, B4: 493.88,
-      C5: 523.25, D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99
+      C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
     };
 
-    const PERFECT_SCORE = [
-      { chord: [NOTE.G3, NOTE.D4, NOTE.G4], mel: [[0, NOTE.D4, 1], [1, NOTE.G4, 1]], dur: 2 },
-      { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.B4, 4], [4, NOTE.A4, 1], [5, NOTE.G4, 1]], dur: 6 },
-      { chord: [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.G4], mel: [[0, NOTE.G4, 3], [3, NOTE.E4, 2], [5, NOTE.D4, 1]], dur: 6 },
-      { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.E4, 3], [3, NOTE.D4, 2], [5, NOTE.C4, 1]], dur: 6 },
-      { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.Fs4], mel: [[0, NOTE.D4, 4], [4, NOTE.D4, 1], [5, NOTE.G4, 1]], dur: 6 },
+    // Chorus & Bridge of "Till I Met You" in C Major (8 eighth-note beats per 4/4 bar)
+    const TILL_I_MET_YOU_SCORE = [
+      // Pickup: "Till I"
+      { chord: [NOTE.C3, NOTE.G3, NOTE.C4], mel: [[0, NOTE.G4, 1], [1, NOTE.A4, 1]], dur: 2 },
+      // Bar 1: "met you..." (C)
+      { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.C5, 4], [4, NOTE.B4, 1], [5, NOTE.C5, 1], [6, NOTE.D5, 1], [7, NOTE.E5, 1]], dur: 8 },
+      // Bar 2: "never knew what love was, Till I" (Em7)
+      { chord: [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.G4], mel: [[0, NOTE.B4, 4], [4, NOTE.A4, 1], [5, NOTE.G4, 1], [6, NOTE.A4, 1], [7, NOTE.B4, 1]], dur: 8 },
+      // Bar 3: "met you, this feel-" (Fmaj7)
+      { chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4], mel: [[0, NOTE.A4, 4], [4, NOTE.G4, 1], [5, NOTE.A4, 1], [6, NOTE.B4, 1], [7, NOTE.C5, 1]], dur: 8 },
+      // Bar 4: "-ing seems to grow more ev'ry day" (G7sus4 -> G7)
+      { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.G4, 3], [3, NOTE.F4, 1], [4, NOTE.E4, 1], [5, NOTE.D4, 1], [6, NOTE.E4, 1], [7, NOTE.F4, 1]], dur: 8 },
 
-      { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.B4, 2], [2, NOTE.B4, 1], [3, NOTE.B4, 2], [5, NOTE.A4, 1]], dur: 6 },
-      { chord: [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.G4], mel: [[0, NOTE.G4, 2], [2, NOTE.E4, 1], [3, NOTE.G4, 2], [5, NOTE.A4, 1]], dur: 6 },
-      { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.G4, 3], [3, NOTE.E4, 2], [5, NOTE.D4, 1]], dur: 6 },
-      { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.Fs4], mel: [[0, NOTE.D4, 4], [4, NOTE.B4, 1], [5, NOTE.D5, 1]], dur: 6 },
+      // Bar 5: "I love you more each day" (C)
+      { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.G4, 4], [4, NOTE.E4, 1], [5, NOTE.G4, 1], [6, NOTE.C5, 2]], dur: 8 },
+      // Bar 6: "I believe you" (Am7)
+      { chord: [NOTE.A3, NOTE.E4, NOTE.A4, NOTE.C5], mel: [[0, NOTE.B4, 3], [3, NOTE.A4, 1], [4, NOTE.G4, 4]], dur: 8 },
+      // Bar 7: "I believe in ev'ry word that" (Dm7)
+      { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.F4], mel: [[0, NOTE.F4, 1], [1, NOTE.G4, 1], [2, NOTE.A4, 2], [4, NOTE.A4, 1], [5, NOTE.G4, 1], [6, NOTE.F4, 1], [7, NOTE.E4, 1]], dur: 8 },
+      // Bar 8: "you say" (G7)
+      { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.D4, 8]], dur: 8 },
 
-      { chord: [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.G4], mel: [[0, NOTE.E5, 2], [2, NOTE.D5, 1], [3, NOTE.B4, 2], [5, NOTE.G4, 1]], dur: 6 },
-      { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.E5, 2], [2, NOTE.D5, 1], [3, NOTE.C5, 2], [5, NOTE.G4, 1]], dur: 6 },
-      { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.D5, 2], [2, NOTE.B4, 1], [3, NOTE.G4, 2], [5, NOTE.A4, 1]], dur: 6 },
-      { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.Fs4], mel: [[0, NOTE.A4, 4], [4, NOTE.B4, 1], [5, NOTE.D5, 1]], dur: 6 },
-
-      { chord: [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.G4], mel: [[0, NOTE.E5, 2], [2, NOTE.D5, 1], [3, NOTE.B4, 2], [5, NOTE.G4, 1]], dur: 6 },
-      { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.E5, 2], [2, NOTE.D5, 1], [3, NOTE.C5, 2], [5, NOTE.B4, 1]], dur: 6 },
-      { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.D5, 2], [2, NOTE.B4, 1], [3, NOTE.B4, 2], [5, NOTE.A4, 1]], dur: 6 },
-      { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.Fs4], mel: [[0, NOTE.A4, 4], [4, NOTE.B4, 1], [5, NOTE.C5, 1]], dur: 6 },
-
-      { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.D5, 3], [3, NOTE.B4, 2], [5, NOTE.G4, 1]], dur: 6 },
-      { chord: [NOTE.E3, NOTE.B3, NOTE.E4, NOTE.G4], mel: [[0, NOTE.E5, 3], [3, NOTE.D5, 2], [5, NOTE.B4, 1]], dur: 6 },
-      { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.C5, 2], [2, NOTE.B4, 1], [3, NOTE.A4, 2], [5, NOTE.G4, 1]], dur: 6 },
-      { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.Fs4], mel: [[0, NOTE.A4, 3], [3, NOTE.G4, 3]], dur: 6 },
-      { chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4], mel: [[0, NOTE.G4, 6]], dur: 6 }
+      // Bar 9: "I love you all the way" (C)
+      { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.G4, 4], [4, NOTE.E4, 1], [5, NOTE.G4, 1], [6, NOTE.E5, 2]], dur: 8 },
+      // Bar 10: "Now I swear" (Am7)
+      { chord: [NOTE.A3, NOTE.E4, NOTE.A4, NOTE.C5], mel: [[0, NOTE.D5, 3], [3, NOTE.C5, 1], [4, NOTE.A4, 4]], dur: 8 },
+      // Bar 11: "I'll give my heart to you" (Dm7 -> G7)
+      { chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.F4], mel: [[0, NOTE.F4, 1], [1, NOTE.G4, 1], [2, NOTE.A4, 2], [4, NOTE.C5, 2], [6, NOTE.B4, 2]], dur: 8 },
+      // Bar 12: "Till I met you..." (C -> F -> G turnaround)
+      { chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], mel: [[0, NOTE.C5, 8]], dur: 8 },
+      { chord: [NOTE.F3, NOTE.C4, NOTE.A4, NOTE.C5], mel: [[0, NOTE.A4, 4], [4, NOTE.G4, 4]], dur: 8 }
     ];
 
-    function playWarmNote(freq, startTimeSec, durationSec, volume, isMelody) {
+    function playBalladNote(freq, startTimeSec, durationSec, volume, isMelody) {
       if (!audioCtx || !masterGain) return;
       const osc1 = audioCtx.createOscillator();
       const osc2 = audioCtx.createOscillator();
@@ -388,11 +234,11 @@
       osc2.frequency.setValueAtTime(freq * (isMelody ? 2 : 1.002), startTimeSec);
 
       const subGain = audioCtx.createGain();
-      subGain.gain.setValueAtTime(isMelody ? 0.22 : 0.35, startTimeSec);
+      subGain.gain.setValueAtTime(isMelody ? 0.2 : 0.35, startTimeSec);
 
       noteGain.gain.setValueAtTime(0.0001, startTimeSec);
-      noteGain.gain.linearRampToValueAtTime(volume, startTimeSec + 0.045);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, startTimeSec + durationSec + 0.35);
+      noteGain.gain.linearRampToValueAtTime(volume, startTimeSec + 0.055);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, startTimeSec + durationSec + 0.42);
 
       osc1.connect(noteGain);
       osc2.connect(subGain);
@@ -401,31 +247,31 @@
 
       osc1.start(startTimeSec);
       osc2.start(startTimeSec);
-      osc1.stop(startTimeSec + durationSec + 0.4);
-      osc2.stop(startTimeSec + durationSec + 0.4);
+      osc1.stop(startTimeSec + durationSec + 0.48);
+      osc2.stop(startTimeSec + durationSec + 0.48);
     }
 
-    function schedulePerfectLoop() {
+    function scheduleTillIMetYouLoop() {
       if (!audioCtx || isMuted) return;
-      const eighth = 0.315;
+      const eighth = 0.41; // Expressive 4/4 slow ballad tempo (~73 BPM)
       let cursor = audioCtx.currentTime + 0.06;
 
-      for (const bar of PERFECT_SCORE) {
-        if (bar.dur === 6) {
-          const pattern = [0, 1, 2, 3, 2, 1];
+      for (const bar of TILL_I_MET_YOU_SCORE) {
+        if (bar.dur === 8) {
+          const pattern = [0, 1, 2, 3, 2, 1, 2, 3];
           pattern.forEach((chordIdx, step) => {
             const freq = bar.chord[chordIdx % bar.chord.length];
-            playWarmNote(freq, cursor + step * eighth, eighth * 1.9, 0.055, false);
+            playBalladNote(freq, cursor + step * eighth, eighth * 2.1, 0.052, false);
           });
         }
         for (const [offset, freq, len] of bar.mel) {
-          playWarmNote(freq, cursor + offset * eighth, len * eighth * 1.15, 0.14, true);
+          playBalladNote(freq, cursor + offset * eighth, len * eighth * 1.18, 0.145, true);
         }
         cursor += bar.dur * eighth;
       }
 
       const totalMs = (cursor - audioCtx.currentTime) * 1000;
-      setTimeout(schedulePerfectLoop, Math.max(500, totalMs - 120));
+      setTimeout(scheduleTillIMetYouLoop, Math.max(500, totalMs - 140));
     }
 
     function startRomanticMusic() {
@@ -455,7 +301,7 @@
       masterGain = audioCtx.createGain();
       masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
       masterGain.connect(audioCtx.destination);
-      schedulePerfectLoop();
+      scheduleTillIMetYouLoop();
     }
 
     musicToggle.addEventListener("click", () => {
@@ -465,11 +311,11 @@
       } else if (audioCtx && masterGain) {
         masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.85, audioCtx.currentTime, 0.08);
       }
-      musicToggle.textContent = isMuted ? "♪ perfect — muted" : "♪ perfect — playing";
+      musicToggle.textContent = isMuted ? "♪ till i met you — muted" : "♪ till i met you — playing";
     });
 
     // =========================================================
-    // VISUAL SCENE: HEART -> DISPERSE -> ROMANTIC COLOR BLOOM
+    // VISUAL SCENE: HEART -> DISPERSE -> ROMANTIC HEART FINALE
     // =========================================================
     const HEART_WORDS = ["love", "balkamchi"];
     const HEART_COLORS = [
@@ -589,7 +435,7 @@
         });
       }
 
-      // 2. Drifting Translucent Rose Petals in Romantic Shades
+      // 2. Drifting Translucent Rose Petals
       const petalColors = [
         "rgba(255, 77, 109, 0.42)",
         "rgba(255, 143, 163, 0.38)",
@@ -619,9 +465,9 @@
       const frameScale = Math.min((width * 0.92) / 32, (height * 0.84) / 30);
       const heartCenterY = cy + frameScale * 1.9;
 
-      const heartLayers = [0.84, 0.92, 1.0];
+      const heartLayers = [0.76, 0.84, 0.92, 1.0];
       heartLayers.forEach((layerScale, lIdx) => {
-        const count = Math.floor(48 + layerScale * 30);
+        const count = Math.floor(46 + layerScale * 30);
         const offset = (lIdx % 2) * (Math.PI / count);
         for (let i = 0; i < count; i++) {
           const t = (i / count) * Math.PI * 2 + offset;
@@ -799,13 +645,10 @@
           phase = "romantic";
           romanticStartTime = now;
           lastShootingStarTime = now;
-          setTimeout(() => {
-            romanticCenterpiece.classList.add("visible");
-          }, 450);
         }
       }
 
-      // PHASE 2: Luminous Romantic Color Finale + "love you" Heart Frame
+      // PHASE 2: Luminous Romantic Aurora, Stars, Petals & "love you" Heart
       else if (phase === "romantic") {
         const romElapsed = (now - romanticStartTime) / 1000;
         const fadeIn = Math.min(1, romElapsed / 2.2);
@@ -892,7 +735,7 @@
           ctx.restore();
         }
 
-        // Stream "love you" words into the glowing heart frame
+        // Stream "love you" words into the glowing heart
         for (let b = 0; b < 3; b++) {
           if (romanticSpawnQueue.length > 0) {
             romanticWords.push(romanticSpawnQueue.shift());
