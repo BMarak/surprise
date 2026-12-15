@@ -155,15 +155,15 @@
 
   <canvas id="sceneCanvas"></canvas>
 
-  <button class="music-toggle" id="musicToggle">♪ serenade — playing</button>
+  <button class="music-toggle" id="musicToggle">♪ till i met you — playing</button>
 
   <div class="controls" id="controls">
     <button class="btn btn-yes" id="yesBtn">yes</button>
     <button class="btn btn-no" id="noBtn">no</button>
   </div>
 
-  <!-- Optional: Upload any custom 'song.mp3' in your repository to play it automatically -->
-  <audio id="mp3Audio" src="song.mp3" loop preload="auto"></audio>
+  <!-- Optional: Upload 'till-i-met-you.mp3' in your repository to play the full vocal audio -->
+  <audio id="mp3Audio" src="till-i-met-you.mp3" loop preload="auto"></audio>
 
   <script>
     const canvas = document.getElementById("sceneCanvas");
@@ -176,7 +176,8 @@
     const mp3Audio = document.getElementById("mp3Audio");
 
     // =========================================================
-    // ORIGINAL ROMANTIC PIANO & STRING SERENADE IN F MAJOR
+    // ANGELINE QUINTO - "TILL I MET YOU" (High-Key Climax)
+    // Transposed up to F Major (soaring F5 - A5 high notes + vibrato)
     // =========================================================
     let audioCtx = null;
     let masterGain = null;
@@ -184,119 +185,179 @@
     let usingMp3 = false;
 
     const NOTE = {
-      A2: 110.00, Bb2: 116.54, C3: 130.81, D3: 146.83, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08,
+      Bb2: 116.54, C3: 130.81, D3: 146.83, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08,
       C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16,
-      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33
     };
 
-    // Original 8-bar romantic piano serenade (Fmaj7 - Am7 - Dm7 - Bbmaj7 - F/A - Gm7 - Csus4/C - Fadd9)
-    const SERENADE_SCORE = [
-      // Bar 1: Fmaj7
+    // High-key F Major chorus & soaring climax of "Till I Met You"
+    const TILL_I_MET_YOU_HIGH_SCORE = [
+      // Pickup: "Till I"
       {
-        chord: [NOTE.F3, NOTE.C4, NOTE.E4, NOTE.A4],
-        mel: [[0, NOTE.A4, 3], [3, NOTE.G4, 1], [4, NOTE.A4, 2], [6, NOTE.C5, 2]],
+        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
+        mel: [[0, NOTE.C5, 1], [1, NOTE.D5, 1]],
+        dur: 2
+      },
+      // Bar 1: "met you..." (Fmaj7 -> soaring up to A5)
+      {
+        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
+        mel: [[0, NOTE.F5, 4], [4, NOTE.E5, 1], [5, NOTE.F5, 1], [6, NOTE.G5, 1], [7, NOTE.A5, 1]],
         dur: 8
       },
-      // Bar 2: Am7
+      // Bar 2: "never knew what love was, Till I" (Am7)
       {
-        chord: [NOTE.A2, NOTE.E3, NOTE.G3, NOTE.C4],
+        chord: [NOTE.A3, NOTE.E4, NOTE.A4, NOTE.C5],
+        mel: [[0, NOTE.E5, 4], [4, NOTE.D5, 1], [5, NOTE.C5, 1], [6, NOTE.D5, 1], [7, NOTE.E5, 1]],
+        dur: 8
+      },
+      // Bar 3: "met you, this feel-" (Bbmaj7)
+      {
+        chord: [NOTE.Bb2, NOTE.F3, NOTE.Bb3, NOTE.D4],
+        mel: [[0, NOTE.D5, 4], [4, NOTE.C5, 1], [5, NOTE.D5, 1], [6, NOTE.E5, 1], [7, NOTE.F5, 1]],
+        dur: 8
+      },
+      // Bar 4: "-ing seems to grow more ev'ry day" (C7sus4 -> C7)
+      {
+        chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4],
+        mel: [[0, NOTE.C5, 3], [3, NOTE.Bb4, 1], [4, NOTE.A4, 1], [5, NOTE.G4, 1], [6, NOTE.A4, 1], [7, NOTE.Bb4, 1]],
+        dur: 8
+      },
+
+      // Bar 5: "I love you more each day" (F)
+      {
+        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
+        mel: [[0, NOTE.C5, 4], [4, NOTE.A4, 1], [5, NOTE.C5, 1], [6, NOTE.F5, 2]],
+        dur: 8
+      },
+      // Bar 6: "I believe you" (Dm7)
+      {
+        chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.F4],
         mel: [[0, NOTE.E5, 3], [3, NOTE.D5, 1], [4, NOTE.C5, 4]],
         dur: 8
       },
-      // Bar 3: Dm7
+      // Bar 7: "I believe in ev'ry word that" (Gm7)
       {
-        chord: [NOTE.D3, NOTE.A3, NOTE.C4, NOTE.F4],
-        mel: [[0, NOTE.A4, 2], [2, NOTE.Bb4, 1], [3, NOTE.C5, 1], [4, NOTE.D5, 2], [6, NOTE.C5, 2]],
+        chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.Bb4],
+        mel: [[0, NOTE.Bb4, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 2], [4, NOTE.D5, 1], [5, NOTE.C5, 1], [6, NOTE.Bb4, 1], [7, NOTE.A4, 1]],
         dur: 8
       },
-      // Bar 4: Bbmaj7
-      {
-        chord: [NOTE.Bb2, NOTE.F3, NOTE.A3, NOTE.D4],
-        mel: [[0, NOTE.A4, 4], [4, NOTE.G4, 2], [6, NOTE.F4, 2]],
-        dur: 8
-      },
-      // Bar 5: F/A
-      {
-        chord: [NOTE.A2, NOTE.F3, NOTE.C4, NOTE.F4],
-        mel: [[0, NOTE.C5, 3], [3, NOTE.D5, 1], [4, NOTE.F5, 2], [6, NOTE.E5, 2]],
-        dur: 8
-      },
-      // Bar 6: Gm7
-      {
-        chord: [NOTE.G2, NOTE.D3, NOTE.F3, NOTE.Bb3],
-        mel: [[0, NOTE.D5, 3], [3, NOTE.C5, 1], [4, NOTE.Bb4, 2], [6, NOTE.A4, 2]],
-        dur: 8
-      },
-      // Bar 7: Csus4 -> C
+      // Bar 8: "you say" (C7)
       {
         chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4],
-        mel: [[0, NOTE.G4, 3], [3, NOTE.A4, 1], [4, NOTE.G4, 2], [6, NOTE.E4, 2]],
+        mel: [[0, NOTE.G4, 6], [6, NOTE.C5, 1], [7, NOTE.D5, 1]],
         dur: 8
       },
-      // Bar 8: Fadd9
+
+      // Bar 9: "I love you all the way" (F -> climactic high A5!)
       {
-        chord: [NOTE.F3, NOTE.C4, NOTE.G4, NOTE.A4],
-        mel: [[0, NOTE.F4, 6], [6, NOTE.G4, 2]],
+        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
+        mel: [[0, NOTE.C5, 4], [4, NOTE.A4, 1], [5, NOTE.C5, 1], [6, NOTE.A5, 2]],
+        dur: 8
+      },
+      // Bar 10: "Now I swear" (Dm7 -> G5 to F5)
+      {
+        chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.F4],
+        mel: [[0, NOTE.G5, 3], [3, NOTE.F5, 1], [4, NOTE.D5, 4]],
+        dur: 8
+      },
+      // Bar 11: "I'll give my heart to you" (Gm7 -> C7)
+      {
+        chord: [NOTE.G3, NOTE.D4, NOTE.Bb4, NOTE.D5],
+        mel: [[0, NOTE.Bb4, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 2], [4, NOTE.F5, 2], [6, NOTE.E5, 2]],
+        dur: 8
+      },
+      // Bar 12: "Till I met you..." (Sustained high F5 finale)
+      {
+        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
+        mel: [[0, NOTE.F5, 8]],
+        dur: 8
+      },
+      // Bar 13: Lush turnaround (Bbmaj7 -> C7)
+      {
+        chord: [NOTE.Bb2, NOTE.F3, NOTE.D4, NOTE.F4],
+        mel: [[0, NOTE.D5, 4], [4, NOTE.C5, 4]],
         dur: 8
       }
     ];
 
-    function playFeltPianoNote(freq, startTimeSec, durationSec, volume, isMelody) {
+    function playHighBalladNote(freq, startTimeSec, durationSec, volume, isMelody, addVibrato) {
       if (!audioCtx || !masterGain) return;
 
       const oscMain = audioCtx.createOscillator();
-      const oscWarm = audioCtx.createOscillator();
+      const oscShimmer = audioCtx.createOscillator();
       const filter = audioCtx.createBiquadFilter();
       const noteGain = audioCtx.createGain();
-      const warmGain = audioCtx.createGain();
+      const shimmerGain = audioCtx.createGain();
 
       oscMain.type = isMelody ? "triangle" : "sine";
-      oscWarm.type = "sine";
+      oscShimmer.type = "sine";
       oscMain.frequency.setValueAtTime(freq, startTimeSec);
-      oscWarm.frequency.setValueAtTime(freq * (isMelody ? 2 : 1.003), startTimeSec);
+      // Bright harmonic shimmer on high melody notes
+      oscShimmer.frequency.setValueAtTime(freq * (isMelody ? 2 : 1.002), startTimeSec);
 
       filter.type = "lowpass";
-      filter.frequency.setValueAtTime(isMelody ? 1850 : 950, startTimeSec);
+      filter.frequency.setValueAtTime(isMelody ? 3400 : 1200, startTimeSec);
 
-      warmGain.gain.setValueAtTime(isMelody ? 0.18 : 0.34, startTimeSec);
+      shimmerGain.gain.setValueAtTime(isMelody ? 0.24 : 0.32, startTimeSec);
+
+      // Gentle expressive vibrato on sustained high notes
+      if (isMelody && addVibrato) {
+        const vibOsc = audioCtx.createOscillator();
+        const vibGain = audioCtx.createGain();
+        vibOsc.frequency.setValueAtTime(5.2, startTimeSec);
+        vibGain.gain.setValueAtTime(0, startTimeSec);
+        vibGain.gain.linearRampToValueAtTime(freq * 0.006, startTimeSec + 0.35);
+        vibOsc.connect(vibGain);
+        vibGain.connect(oscMain.frequency);
+        vibGain.connect(oscShimmer.frequency);
+        vibOsc.start(startTimeSec);
+        vibOsc.stop(startTimeSec + durationSec + 0.5);
+      }
 
       noteGain.gain.setValueAtTime(0.0001, startTimeSec);
       noteGain.gain.linearRampToValueAtTime(volume, startTimeSec + 0.05);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, startTimeSec + durationSec + 0.55);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, startTimeSec + durationSec + 0.48);
 
       oscMain.connect(filter);
-      oscWarm.connect(warmGain);
-      warmGain.connect(filter);
+      oscShimmer.connect(shimmerGain);
+      shimmerGain.connect(filter);
       filter.connect(noteGain);
       noteGain.connect(masterGain);
 
       oscMain.start(startTimeSec);
-      oscWarm.start(startTimeSec);
-      oscMain.stop(startTimeSec + durationSec + 0.6);
-      oscWarm.stop(startTimeSec + durationSec + 0.6);
+      oscShimmer.start(startTimeSec);
+      oscMain.stop(startTimeSec + durationSec + 0.55);
+      oscShimmer.stop(startTimeSec + durationSec + 0.55);
     }
 
-    function scheduleSerenadeLoop() {
+    function scheduleTillIMetYouLoop() {
       if (!audioCtx || isMuted) return;
-      const eighth = 0.39;
+      const eighth = 0.405;
       let cursor = audioCtx.currentTime + 0.06;
 
-      for (const bar of SERENADE_SCORE) {
-        const pattern = [0, 1, 2, 3, 2, 1, 2, 3];
-        pattern.forEach((chordIdx, step) => {
-          const freq = bar.chord[chordIdx % bar.chord.length];
-          playFeltPianoNote(freq, cursor + step * eighth, eighth * 2.3, 0.055, false);
-        });
-
-        for (const [offset, freq, len] of bar.mel) {
-          playFeltPianoNote(freq, cursor + offset * eighth, len * eighth * 1.25, 0.15, true);
+      for (const bar of TILL_I_MET_YOU_HIGH_SCORE) {
+        if (bar.dur === 8) {
+          const pattern = [0, 1, 2, 3, 2, 1, 2, 3];
+          pattern.forEach((chordIdx, step) => {
+            const freq = bar.chord[chordIdx % bar.chord.length];
+            playHighBalladNote(freq, cursor + step * eighth, eighth * 2.15, 0.052, false, false);
+          });
         }
-
+        for (const [offset, freq, len] of bar.mel) {
+          playHighBalladNote(
+            freq,
+            cursor + offset * eighth,
+            len * eighth * 1.2,
+            0.145,
+            true,
+            len >= 3
+          );
+        }
         cursor += bar.dur * eighth;
       }
 
       const totalMs = (cursor - audioCtx.currentTime) * 1000;
-      setTimeout(scheduleSerenadeLoop, Math.max(500, totalMs - 140));
+      setTimeout(scheduleTillIMetYouLoop, Math.max(500, totalMs - 140));
     }
 
     function startRomanticMusic() {
@@ -324,9 +385,9 @@
       if (!AudioContextClass) return;
       audioCtx = new AudioContextClass();
       masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.88, audioCtx.currentTime);
+      masterGain.gain.setValueAtTime(0.86, audioCtx.currentTime);
       masterGain.connect(audioCtx.destination);
-      scheduleSerenadeLoop();
+      scheduleTillIMetYouLoop();
     }
 
     musicToggle.addEventListener("click", () => {
@@ -334,9 +395,9 @@
       if (usingMp3) {
         mp3Audio.muted = isMuted;
       } else if (audioCtx && masterGain) {
-        masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.88, audioCtx.currentTime, 0.08);
+        masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.86, audioCtx.currentTime, 0.08);
       }
-      musicToggle.textContent = isMuted ? "♪ serenade — muted" : "♪ serenade — playing";
+      musicToggle.textContent = isMuted ? "♪ till i met you — muted" : "♪ till i met you — playing";
     });
 
     // =========================================================
