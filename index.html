@@ -267,6 +267,66 @@
     const bgAudio = document.getElementById("bgAudio");
 
     // =========================================================
+    // LOAD THE NEWLY UPLOADED MP3 FROM REPOSITORY (NO OLD AUDIO)
+    // =========================================================
+    const OLD_AUDIO_NAMES = new Set([
+      "perfect.mp3",
+      "till-i-met-you.mp3"
+    ]);
+
+    let audioUnlocked = false;
+    let mp3Ready = false;
+
+    function setAndPlayAudio(filename) {
+      if (!filename) return;
+      bgAudio.src = `${encodeURIComponent(filename)}?t=${Date.now()}`;
+      bgAudio.loop = true;
+      bgAudio.volume = 0.92;
+      bgAudio.load();
+      mp3Ready = true;
+      if (audioUnlocked) {
+        bgAudio.play().catch(() => {});
+      }
+    }
+
+    // Discover the exact uploaded .mp3 and image files in BMarak/surprise immediately
+    fetch(`https://api.github.com/repos/BMarak/surprise/contents/?t=${Date.now()}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((files) => {
+        if (!Array.isArray(files)) return;
+
+        const allAudio = files
+          .filter((f) => /\.(mp3|m4a|wav|ogg|aac)$/i.test(f.name))
+          .map((f) => f.name);
+
+        const freshAudio = allAudio.filter(
+          (name) => !OLD_AUDIO_NAMES.has(name.toLowerCase())
+        );
+
+        const chosenAudio = freshAudio.length > 0 ? freshAudio[0] : allAudio[0];
+        if (chosenAudio) {
+          setAndPlayAudio(chosenAudio);
+        }
+
+        const repoImgs = files
+          .filter((f) => /\.(png|jpe?g|webp)$/i.test(f.name))
+          .map((f) => f.name);
+        if (repoImgs.length > 0 && (!coupleImg.complete || coupleImg.naturalWidth === 0)) {
+          loadCandidateList(repoImgs);
+        }
+      })
+      .catch(() => {});
+
+    function startUploadedMp3() {
+      audioUnlocked = true;
+      bgAudio.volume = 0.92;
+      bgAudio.loop = true;
+      if (mp3Ready) {
+        bgAudio.play().catch(() => {});
+      }
+    }
+
+    // =========================================================
     // AUTOMATIC SHADOW CUTOUT LOADER & TRANSPARENCY CLEANER
     // =========================================================
     const IMAGE_CANDIDATES = [
@@ -340,84 +400,6 @@
     }
 
     loadCandidateList(IMAGE_CANDIDATES);
-
-    // =========================================================
-    // AUTOMATIC MP3 LOADER FOR UPLOADED REPOSITORY AUDIO
-    // =========================================================
-    let audioCandidates = [
-      "song.mp3",
-      "music.mp3",
-      "audio.mp3",
-      "video_1.mp3",
-      "281142.mp3",
-      "uni.mp3",
-      "love.mp3",
-      "balkamchi.mp3"
-    ];
-    let audioIdx = 0;
-    let audioUnlocked = false;
-    let audioResolved = false;
-
-    function tryNextAudio() {
-      if (audioResolved || audioIdx >= audioCandidates.length) return;
-      const nextSrc = audioCandidates[audioIdx++];
-      bgAudio.src = nextSrc;
-      bgAudio.load();
-      if (audioUnlocked) {
-        bgAudio.play().catch(() => {});
-      }
-    }
-
-    bgAudio.addEventListener("canplay", () => {
-      audioResolved = true;
-    });
-
-    bgAudio.addEventListener("error", () => {
-      if (!audioResolved) {
-        tryNextAudio();
-      }
-    });
-
-    // Preload candidate audio right away
-    tryNextAudio();
-
-    // Auto-discover the exact uploaded .mp3 and image files in BMarak/surprise
-    fetch("https://api.github.com/repos/BMarak/surprise/contents/")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((files) => {
-        if (!Array.isArray(files)) return;
-
-        const repoAudio = files
-          .filter((f) => /\.(mp3|m4a|wav|ogg|aac)$/i.test(f.name))
-          .map((f) => f.name);
-        if (repoAudio.length > 0 && !audioResolved) {
-          audioCandidates = [...new Set([...repoAudio, ...audioCandidates])];
-          audioIdx = 0;
-          tryNextAudio();
-        }
-
-        const repoImgs = files
-          .filter((f) => /\.(png|jpe?g|webp)$/i.test(f.name))
-          .map((f) => f.name);
-        if (repoImgs.length > 0 && (!coupleImg.complete || coupleImg.naturalWidth === 0)) {
-          loadCandidateList(repoImgs);
-        }
-      })
-      .catch(() => {});
-
-    function startUploadedMp3() {
-      audioUnlocked = true;
-      bgAudio.volume = 0.92;
-      bgAudio.loop = true;
-      const playAttempt = bgAudio.play();
-      if (playAttempt !== undefined) {
-        playAttempt.catch(() => {
-          if (!audioResolved) {
-            tryNextAudio();
-          }
-        });
-      }
-    }
 
     // =========================================================
     // VISUAL SCENE: HEART -> DISPERSE -> TWIN LIGHTS & SHADOW
