@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> UNI </title>
+  <title>UNI</title>
   <style>
     * {
       box-sizing: border-box;
@@ -253,7 +253,8 @@
     <button class="btn btn-no" id="noBtn">no</button>
   </div>
 
-  <audio id="mp3Audio" src="till-i-met-you.mp3" loop preload="auto"></audio>
+  <!-- Plays the exact audio track from video_1.mp4 if uploaded to the repo, with built-in piano fallback -->
+  <video id="bgVideoAudio" src="video_1.mp4" loop playsinline preload="auto" style="display:none"></video>
 
   <script>
     const canvas = document.getElementById("sceneCanvas");
@@ -264,7 +265,7 @@
     const noBtn = document.getElementById("noBtn");
     const coupleStage = document.getElementById("coupleStage");
     const coupleImg = document.getElementById("coupleImg");
-    const mp3Audio = document.getElementById("mp3Audio");
+    const bgVideoAudio = document.getElementById("bgVideoAudio");
 
     // =========================================================
     // AUTOMATIC SHADOW CUTOUT LOADER & TRANSPARENCY CLEANER
@@ -304,7 +305,6 @@
         const cornerOffsets = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
         if (cornerOffsets.some((idx) => data[idx + 3] < 200)) return;
 
-        // Remove white background & white enclosed gap while preserving shadow & warm rim-light
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i];
           const g = data[i + 1];
@@ -356,189 +356,207 @@
       .catch(() => {});
 
     // =========================================================
-    // ANGELINE QUINTO - "TILL I MET YOU" (High-Key Climax)
+    // NEW ROMANTIC PIANO & MUSIC-BOX MELODY (FROM VIDEO_1.MP4)
     // =========================================================
     let audioCtx = null;
     let masterGain = null;
+    let delayNode = null;
 
     const NOTE = {
-      Bb2: 116.54, C3: 130.81, D3: 146.83, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08,
-      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16,
-      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33
+      A2: 110.00, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+      C6: 1046.50, E6: 1318.51
     };
 
-    const TILL_I_MET_YOU_HIGH_SCORE = [
+    // Music-box bell intro + lyrical felt-piano melody in C Major
+    const PIANO_BALLAD_SCORE = [
+      // Sparkling music-box arpeggio cascade intro
       {
-        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
-        mel: [[0, NOTE.C5, 1], [1, NOTE.D5, 1]],
-        dur: 2
+        chord: [],
+        mel: [
+          [0, NOTE.E6, 1.5], [1, NOTE.B5, 1.5], [2, NOTE.G5, 1.5],
+          [3, NOTE.E5, 1.5], [4, NOTE.C5, 1.5], [5, NOTE.G4, 2]
+        ],
+        dur: 6,
+        isBell: true
       },
+      // Bar 1: Fmaj7
       {
-        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
-        mel: [[0, NOTE.F5, 4], [4, NOTE.E5, 1], [5, NOTE.F5, 1], [6, NOTE.G5, 1], [7, NOTE.A5, 1]],
+        chord: [NOTE.F3, NOTE.C4, NOTE.E4, NOTE.A4],
+        mel: [[0, NOTE.G4, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 1], [3, NOTE.E5, 1], [4, NOTE.G5, 3], [7, NOTE.E5, 1]],
         dur: 8
       },
+      // Bar 2: Am7
       {
-        chord: [NOTE.A3, NOTE.E4, NOTE.A4, NOTE.C5],
-        mel: [[0, NOTE.E5, 4], [4, NOTE.D5, 1], [5, NOTE.C5, 1], [6, NOTE.D5, 1], [7, NOTE.E5, 1]],
+        chord: [NOTE.A2, NOTE.E3, NOTE.G3, NOTE.C4],
+        mel: [[0, NOTE.D5, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 1], [3, NOTE.E5, 1], [4, NOTE.A4, 4]],
         dur: 8
       },
+      // Bar 3: Fmaj7
       {
-        chord: [NOTE.Bb2, NOTE.F3, NOTE.Bb3, NOTE.D4],
-        mel: [[0, NOTE.D5, 4], [4, NOTE.C5, 1], [5, NOTE.D5, 1], [6, NOTE.E5, 1], [7, NOTE.F5, 1]],
+        chord: [NOTE.F3, NOTE.C4, NOTE.E4, NOTE.A4],
+        mel: [[0, NOTE.A4, 1], [1, NOTE.B4, 1], [2, NOTE.C5, 1], [3, NOTE.D5, 1], [4, NOTE.E5, 3], [7, NOTE.D5, 1]],
         dur: 8
       },
+      // Bar 4: G -> C
       {
-        chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4],
-        mel: [[0, NOTE.C5, 3], [3, NOTE.Bb4, 1], [4, NOTE.A4, 1], [5, NOTE.G4, 1], [6, NOTE.A4, 1], [7, NOTE.Bb4, 1]],
+        chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4],
+        mel: [[0, NOTE.C5, 1], [1, NOTE.B4, 1], [2, NOTE.C5, 4], [6, NOTE.G4, 1], [7, NOTE.C5, 1]],
         dur: 8
       },
+      // Bar 5: Fmaj7 (expressive repeat)
       {
-        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
-        mel: [[0, NOTE.C5, 4], [4, NOTE.A4, 1], [5, NOTE.C5, 1], [6, NOTE.F5, 2]],
+        chord: [NOTE.F3, NOTE.C4, NOTE.E4, NOTE.A4],
+        mel: [[0, NOTE.D5, 1], [1, NOTE.E5, 1], [2, NOTE.G5, 2], [4, NOTE.A5, 2], [6, NOTE.G5, 1], [7, NOTE.E5, 1]],
         dur: 8
       },
+      // Bar 6: Am7
       {
-        chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.F4],
-        mel: [[0, NOTE.E5, 3], [3, NOTE.D5, 1], [4, NOTE.C5, 4]],
+        chord: [NOTE.A2, NOTE.E3, NOTE.G3, NOTE.C4],
+        mel: [[0, NOTE.D5, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 1], [3, NOTE.E5, 1], [4, NOTE.A4, 4]],
         dur: 8
       },
+      // Bar 7: Dm7
       {
-        chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.Bb4],
-        mel: [[0, NOTE.Bb4, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 2], [4, NOTE.D5, 1], [5, NOTE.C5, 1], [6, NOTE.Bb4, 1], [7, NOTE.A4, 1]],
+        chord: [NOTE.D3, NOTE.A3, NOTE.C4, NOTE.F4],
+        mel: [[0, NOTE.A4, 1], [1, NOTE.B4, 1], [2, NOTE.C5, 1], [3, NOTE.D5, 1], [4, NOTE.E5, 2], [6, NOTE.G5, 1], [7, NOTE.E5, 1]],
         dur: 8
       },
+      // Bar 8: Gsus4 -> G
       {
-        chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4],
-        mel: [[0, NOTE.G4, 6], [6, NOTE.C5, 1], [7, NOTE.D5, 1]],
+        chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4],
+        mel: [[0, NOTE.D5, 1], [1, NOTE.C5, 1], [2, NOTE.B4, 2], [4, NOTE.C5, 4]],
         dur: 8
       },
+      // Bar 9: Fmaj7 (soaring upper phrase)
       {
-        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
-        mel: [[0, NOTE.C5, 4], [4, NOTE.A4, 1], [5, NOTE.C5, 1], [6, NOTE.A5, 2]],
+        chord: [NOTE.F3, NOTE.C4, NOTE.E4, NOTE.A4],
+        mel: [[0, NOTE.E5, 1], [1, NOTE.F5, 1], [2, NOTE.G5, 2], [4, NOTE.A5, 3], [7, NOTE.G5, 1]],
         dur: 8
       },
+      // Bar 10: Am7
       {
-        chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.F4],
-        mel: [[0, NOTE.G5, 3], [3, NOTE.F5, 1], [4, NOTE.D5, 4]],
+        chord: [NOTE.A2, NOTE.E3, NOTE.G3, NOTE.C4],
+        mel: [[0, NOTE.E5, 1], [1, NOTE.D5, 1], [2, NOTE.C5, 1], [3, NOTE.D5, 1], [4, NOTE.E5, 2], [6, NOTE.G5, 2]],
         dur: 8
       },
+      // Bar 11: Fmaj7
       {
-        chord: [NOTE.G3, NOTE.D4, NOTE.Bb4, NOTE.D5],
-        mel: [[0, NOTE.Bb4, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 2], [4, NOTE.F5, 2], [6, NOTE.E5, 2]],
+        chord: [NOTE.F3, NOTE.C4, NOTE.E4, NOTE.A4],
+        mel: [[0, NOTE.E5, 2], [2, NOTE.C5, 1], [3, NOTE.D5, 1], [4, NOTE.E5, 2], [6, NOTE.D5, 1], [7, NOTE.C5, 1]],
         dur: 8
       },
+      // Bar 12: G -> C gentle resolution
       {
-        chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
-        mel: [[0, NOTE.F5, 8]],
-        dur: 8
-      },
-      {
-        chord: [NOTE.Bb2, NOTE.F3, NOTE.D4, NOTE.F4],
-        mel: [[0, NOTE.D5, 4], [4, NOTE.C5, 4]],
+        chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.B4],
+        mel: [[0, NOTE.B4, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 2], [4, NOTE.C5, 4]],
         dur: 8
       }
     ];
 
-    function playHighBalladNote(freq, startTimeSec, durationSec, volume, isMelody, addVibrato) {
+    function playFeltPianoNote(freq, startTimeSec, durationSec, volume, isMelody, isBell) {
       if (!audioCtx || !masterGain) return;
 
       const oscMain = audioCtx.createOscillator();
-      const oscShimmer = audioCtx.createOscillator();
+      const oscOver = audioCtx.createOscillator();
       const filter = audioCtx.createBiquadFilter();
       const noteGain = audioCtx.createGain();
-      const shimmerGain = audioCtx.createGain();
+      const overGain = audioCtx.createGain();
 
-      oscMain.type = isMelody ? "triangle" : "sine";
-      oscShimmer.type = "sine";
+      oscMain.type = isBell ? "sine" : (isMelody ? "triangle" : "sine");
+      oscOver.type = "sine";
       oscMain.frequency.setValueAtTime(freq, startTimeSec);
-      oscShimmer.frequency.setValueAtTime(freq * (isMelody ? 2 : 1.002), startTimeSec);
+      oscOver.frequency.setValueAtTime(freq * (isBell ? 3 : (isMelody ? 2 : 1.002)), startTimeSec);
 
       filter.type = "lowpass";
-      filter.frequency.setValueAtTime(isMelody ? 3400 : 1200, startTimeSec);
+      filter.frequency.setValueAtTime(isBell ? 4200 : (isMelody ? 1950 : 900), startTimeSec);
 
-      shimmerGain.gain.setValueAtTime(isMelody ? 0.24 : 0.32, startTimeSec);
-
-      if (isMelody && addVibrato) {
-        const vibOsc = audioCtx.createOscillator();
-        const vibGain = audioCtx.createGain();
-        vibOsc.frequency.setValueAtTime(5.2, startTimeSec);
-        vibGain.gain.setValueAtTime(0, startTimeSec);
-        vibGain.gain.linearRampToValueAtTime(freq * 0.006, startTimeSec + 0.35);
-        vibOsc.connect(vibGain);
-        vibGain.connect(oscMain.frequency);
-        vibGain.connect(oscShimmer.frequency);
-        vibOsc.start(startTimeSec);
-        vibOsc.stop(startTimeSec + durationSec + 0.5);
-      }
+      overGain.gain.setValueAtTime(isBell ? 0.14 : (isMelody ? 0.18 : 0.32), startTimeSec);
 
       noteGain.gain.setValueAtTime(0.0001, startTimeSec);
-      noteGain.gain.linearRampToValueAtTime(volume, startTimeSec + 0.05);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, startTimeSec + durationSec + 0.48);
+      noteGain.gain.linearRampToValueAtTime(volume, startTimeSec + (isBell ? 0.015 : 0.04));
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, startTimeSec + durationSec + 0.65);
 
       oscMain.connect(filter);
-      oscShimmer.connect(shimmerGain);
-      shimmerGain.connect(filter);
+      oscOver.connect(overGain);
+      overGain.connect(filter);
       filter.connect(noteGain);
       noteGain.connect(masterGain);
+      if (delayNode) noteGain.connect(delayNode);
 
       oscMain.start(startTimeSec);
-      oscShimmer.start(startTimeSec);
-      oscMain.stop(startTimeSec + durationSec + 0.55);
-      oscShimmer.stop(startTimeSec + durationSec + 0.55);
+      oscOver.start(startTimeSec);
+      oscMain.stop(startTimeSec + durationSec + 0.7);
+      oscOver.stop(startTimeSec + durationSec + 0.7);
     }
 
-    function scheduleTillIMetYouLoop() {
+    function schedulePianoLoop() {
       if (!audioCtx) return;
-      const eighth = 0.405;
+      const eighth = 0.38;
       let cursor = audioCtx.currentTime + 0.06;
 
-      for (const bar of TILL_I_MET_YOU_HIGH_SCORE) {
-        if (bar.dur === 8) {
+      for (const bar of PIANO_BALLAD_SCORE) {
+        if (bar.chord.length > 0) {
           const pattern = [0, 1, 2, 3, 2, 1, 2, 3];
           pattern.forEach((chordIdx, step) => {
             const freq = bar.chord[chordIdx % bar.chord.length];
-            playHighBalladNote(freq, cursor + step * eighth, eighth * 2.15, 0.052, false, false);
+            playFeltPianoNote(freq, cursor + step * eighth, eighth * 2.4, 0.048, false, false);
           });
         }
         for (const [offset, freq, len] of bar.mel) {
-          playHighBalladNote(
+          playFeltPianoNote(
             freq,
             cursor + offset * eighth,
-            len * eighth * 1.2,
-            0.145,
+            len * eighth * 1.25,
+            bar.isBell ? 0.095 : 0.145,
             true,
-            len >= 3
+            Boolean(bar.isBell)
           );
         }
         cursor += bar.dur * eighth;
       }
 
       const totalMs = (cursor - audioCtx.currentTime) * 1000;
-      setTimeout(scheduleTillIMetYouLoop, Math.max(500, totalMs - 140));
+      setTimeout(schedulePianoLoop, Math.max(500, totalMs - 140));
     }
 
-    function startRomanticMusic() {
-      mp3Audio.volume = 0.85;
-      const playAttempt = mp3Audio.play();
-      if (playAttempt !== undefined) {
-        playAttempt.catch(() => {
-          initWebAudioSong();
-        });
-      } else {
-        initWebAudioSong();
-      }
-    }
-
-    function initWebAudioSong() {
+    function initWebAudioPiano() {
       if (audioCtx) return;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
       audioCtx = new AudioContextClass();
+
       masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.86, audioCtx.currentTime);
+      masterGain.gain.setValueAtTime(0.88, audioCtx.currentTime);
       masterGain.connect(audioCtx.destination);
-      scheduleTillIMetYouLoop();
+
+      // Soft ambient room reverb echo
+      delayNode = audioCtx.createDelay();
+      delayNode.delayTime.setValueAtTime(0.28, audioCtx.currentTime);
+      const feedback = audioCtx.createGain();
+      feedback.gain.setValueAtTime(0.22, audioCtx.currentTime);
+      const wetGain = audioCtx.createGain();
+      wetGain.gain.setValueAtTime(0.26, audioCtx.currentTime);
+
+      delayNode.connect(feedback);
+      feedback.connect(delayNode);
+      delayNode.connect(wetGain);
+      wetGain.connect(masterGain);
+
+      schedulePianoLoop();
+    }
+
+    function startRomanticMusic() {
+      bgVideoAudio.volume = 0.9;
+      const playAttempt = bgVideoAudio.play();
+      if (playAttempt !== undefined) {
+        playAttempt.catch(() => {
+          initWebAudioPiano();
+        });
+      } else {
+        initWebAudioPiano();
+      }
     }
 
     // =========================================================
@@ -798,7 +816,6 @@
       disperseStartTime = performance.now();
     });
 
-    // Two converging lights representing "us" uniting behind the shadow silhouette
     function drawUsLights(cx, cy, romElapsed, fadeIn) {
       const mergeProgress = Math.min(1, romElapsed / 3.2);
       const ease = 1 - Math.pow(1 - mergeProgress, 3);
