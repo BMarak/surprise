@@ -14,7 +14,7 @@
     html, body {
       width: 100%;
       height: 100%;
-      background-color: #060008;
+      background-color: #050008;
       color: #ffffff;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       overflow: hidden;
@@ -38,7 +38,7 @@
       width: 100%;
       height: 100%;
       display: block;
-      z-index: 2;
+      z-index: 3;
       pointer-events: none;
     }
 
@@ -120,6 +120,121 @@
       transform: scale(0.96);
     }
 
+    /* Radiant Couple Cutout Stage Inside the Heart */
+    .couple-stage {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -46%) scale(0.88);
+      width: clamp(235px, 56vw, 370px);
+      height: clamp(285px, 66vw, 440px);
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition:
+        opacity 3.4s ease-in-out,
+        transform 3.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .couple-stage.visible {
+      opacity: 0.96;
+      transform: translate(-50%, -49%) scale(1);
+    }
+
+    /* Warm Golden & Rose-Pink Light Aura Representing You Both */
+    .us-light-aura {
+      position: absolute;
+      inset: -18%;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 243, 176, 0.52) 0%,
+        rgba(255, 143, 163, 0.44) 34%,
+        rgba(255, 42, 85, 0.24) 60%,
+        rgba(5, 0, 8, 0) 76%
+      );
+      filter: blur(20px);
+      animation: usLightPulse 4.2s ease-in-out infinite;
+    }
+
+    /* Rotating Sunburst Light Rays Behind the Couple */
+    .us-light-rays {
+      position: absolute;
+      inset: -24%;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(255, 243, 176, 0.0) 0deg,
+        rgba(255, 243, 176, 0.16) 20deg,
+        rgba(255, 117, 143, 0.0) 45deg,
+        rgba(255, 179, 193, 0.18) 75deg,
+        rgba(255, 243, 176, 0.0) 110deg,
+        rgba(255, 243, 176, 0.15) 145deg,
+        rgba(255, 117, 143, 0.0) 180deg,
+        rgba(255, 179, 193, 0.18) 220deg,
+        rgba(255, 243, 176, 0.0) 260deg,
+        rgba(255, 243, 176, 0.16) 305deg,
+        rgba(255, 243, 176, 0.0) 360deg
+      );
+      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 25%, rgba(0, 0, 0, 0) 72%);
+      mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 25%, rgba(0, 0, 0, 0) 72%);
+      filter: blur(8px);
+      animation: slowRaySpin 28s linear infinite;
+    }
+
+    /* Soft bottom fade so the cutout blends seamlessly into the stars */
+    .couple-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 1) 76%,
+        rgba(0, 0, 0, 0) 98%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 1) 76%,
+        rgba(0, 0, 0, 0) 98%
+      );
+      animation: gentleFloat 5s ease-in-out infinite;
+    }
+
+    .couple-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter:
+        brightness(1.08)
+        contrast(1.04)
+        saturate(1.06)
+        drop-shadow(0 0 14px rgba(255, 243, 176, 0.68))
+        drop-shadow(0 0 28px rgba(255, 117, 143, 0.55));
+    }
+
+    @keyframes usLightPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.85; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes slowRaySpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
     /* Subtle Music Toggle Button */
     .music-toggle {
       position: fixed;
@@ -153,6 +268,15 @@
 <body>
   <div class="top-prompt" id="topPrompt">date ??</div>
 
+  <!-- Background-Free Couple Cutout Surrounded by Radiant Light -->
+  <div class="couple-stage" id="coupleStage" aria-hidden="true">
+    <div class="us-light-aura"></div>
+    <div class="us-light-rays"></div>
+    <div class="couple-frame">
+      <img class="couple-img" id="coupleImg" alt="" />
+    </div>
+  </div>
+
   <canvas id="sceneCanvas"></canvas>
 
   <button class="music-toggle" id="musicToggle">♪ till i met you — playing</button>
@@ -172,12 +296,145 @@
     const controls = document.getElementById("controls");
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
+    const coupleStage = document.getElementById("coupleStage");
+    const coupleImg = document.getElementById("coupleImg");
     const musicToggle = document.getElementById("musicToggle");
     const mp3Audio = document.getElementById("mp3Audio");
 
     // =========================================================
+    // AUTOMATIC COUPLE CUTOUT LOADER & BACKGROUND REMOVER
+    // =========================================================
+    const IMAGE_CANDIDATES = [
+      "couple.png",
+      "couple.PNG",
+      "couple.jpg",
+      "couple.JPG",
+      "us.png",
+      "us.jpg",
+      "cutout.png",
+      "photo.png",
+      "photo.jpg",
+      "balkamchi.png",
+      "image_3dc563.jpg"
+    ];
+
+    let processedOnce = false;
+
+    function removeOuterWhiteBg(imgEl) {
+      if (processedOnce) return;
+      processedOnce = true;
+
+      try {
+        const maxDim = 960;
+        const scale = Math.min(1, maxDim / Math.max(imgEl.naturalWidth, imgEl.naturalHeight));
+        const w = Math.max(1, Math.round(imgEl.naturalWidth * scale));
+        const h = Math.max(1, Math.round(imgEl.naturalHeight * scale));
+
+        const offCanvas = document.createElement("canvas");
+        offCanvas.width = w;
+        offCanvas.height = h;
+        const octx = offCanvas.getContext("2d");
+        octx.drawImage(imgEl, 0, 0, w, h);
+
+        const imgData = octx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        const cornerOffsets = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+        if (cornerOffsets.some((idx) => data[idx + 3] < 200)) return;
+
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0;
+        let tail = 0;
+
+        function isOuterWhite(pIdx) {
+          const i = pIdx * 4;
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          return r > 224 && g > 224 && b > 224 && (Math.max(r, g, b) - Math.min(r, g, b)) < 30;
+        }
+
+        function push(x, y) {
+          if (x < 0 || x >= w || y < 0 || y >= h) return;
+          const pIdx = y * w + x;
+          if (visited[pIdx]) return;
+          visited[pIdx] = 1;
+          if (isOuterWhite(pIdx)) queue[tail++] = pIdx;
+        }
+
+        for (let x = 0; x < w; x++) {
+          push(x, 0);
+          push(x, h - 1);
+        }
+        for (let y = 0; y < h; y++) {
+          push(0, y);
+          push(w - 1, y);
+        }
+
+        while (head < tail) {
+          const pIdx = queue[head++];
+          data[pIdx * 4 + 3] = 0;
+          const x = pIdx % w;
+          const y = (pIdx - x) / w;
+          push(x + 1, y);
+          push(x - 1, y);
+          push(x, y + 1);
+          push(x, y - 1);
+        }
+
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const pIdx = y * w + x;
+            const i = pIdx * 4;
+            if (data[i + 3] === 0) continue;
+            const edge =
+              data[(pIdx - 1) * 4 + 3] === 0 ||
+              data[(pIdx + 1) * 4 + 3] === 0 ||
+              data[(pIdx - w) * 4 + 3] === 0 ||
+              data[(pIdx + w) * 4 + 3] === 0;
+            if (edge && (data[i] + data[i + 1] + data[i + 2]) / 3 > 190) {
+              data[i + 3] = Math.round(data[i + 3] * 0.3);
+            }
+          }
+        }
+
+        octx.putImageData(imgData, 0, 0);
+        imgEl.src = offCanvas.toDataURL("image/png");
+      } catch (e) {
+        // Keep loaded image untouched if canvas pixel access is restricted
+      }
+    }
+
+    function loadCandidateList(list) {
+      let idx = 0;
+      function next() {
+        if (idx >= list.length) return;
+        const candidate = list[idx++];
+        coupleImg.onerror = next;
+        coupleImg.onload = () => removeOuterWhiteBg(coupleImg);
+        coupleImg.src = candidate;
+      }
+      next();
+    }
+
+    loadCandidateList(IMAGE_CANDIDATES);
+
+    fetch("https://api.github.com/repos/BMarak/surprise/contents/")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((files) => {
+        if (!Array.isArray(files)) return;
+        const repoImgs = files
+          .filter((f) => /\.(png|jpe?g|webp)$/i.test(f.name))
+          .map((f) => f.name);
+        if (repoImgs.length > 0 && (!coupleImg.complete || coupleImg.naturalWidth === 0)) {
+          loadCandidateList(repoImgs);
+        }
+      })
+      .catch(() => {});
+
+    // =========================================================
     // ANGELINE QUINTO - "TILL I MET YOU" (High-Key Climax)
-    // Transposed up to F Major (soaring F5 - A5 high notes + vibrato)
     // =========================================================
     let audioCtx = null;
     let masterGain = null;
@@ -190,89 +447,72 @@
       C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33
     };
 
-    // High-key F Major chorus & soaring climax of "Till I Met You"
     const TILL_I_MET_YOU_HIGH_SCORE = [
-      // Pickup: "Till I"
       {
         chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
         mel: [[0, NOTE.C5, 1], [1, NOTE.D5, 1]],
         dur: 2
       },
-      // Bar 1: "met you..." (Fmaj7 -> soaring up to A5)
       {
         chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
         mel: [[0, NOTE.F5, 4], [4, NOTE.E5, 1], [5, NOTE.F5, 1], [6, NOTE.G5, 1], [7, NOTE.A5, 1]],
         dur: 8
       },
-      // Bar 2: "never knew what love was, Till I" (Am7)
       {
         chord: [NOTE.A3, NOTE.E4, NOTE.A4, NOTE.C5],
         mel: [[0, NOTE.E5, 4], [4, NOTE.D5, 1], [5, NOTE.C5, 1], [6, NOTE.D5, 1], [7, NOTE.E5, 1]],
         dur: 8
       },
-      // Bar 3: "met you, this feel-" (Bbmaj7)
       {
         chord: [NOTE.Bb2, NOTE.F3, NOTE.Bb3, NOTE.D4],
         mel: [[0, NOTE.D5, 4], [4, NOTE.C5, 1], [5, NOTE.D5, 1], [6, NOTE.E5, 1], [7, NOTE.F5, 1]],
         dur: 8
       },
-      // Bar 4: "-ing seems to grow more ev'ry day" (C7sus4 -> C7)
       {
         chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4],
         mel: [[0, NOTE.C5, 3], [3, NOTE.Bb4, 1], [4, NOTE.A4, 1], [5, NOTE.G4, 1], [6, NOTE.A4, 1], [7, NOTE.Bb4, 1]],
         dur: 8
       },
-
-      // Bar 5: "I love you more each day" (F)
       {
         chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
         mel: [[0, NOTE.C5, 4], [4, NOTE.A4, 1], [5, NOTE.C5, 1], [6, NOTE.F5, 2]],
         dur: 8
       },
-      // Bar 6: "I believe you" (Dm7)
       {
         chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.F4],
         mel: [[0, NOTE.E5, 3], [3, NOTE.D5, 1], [4, NOTE.C5, 4]],
         dur: 8
       },
-      // Bar 7: "I believe in ev'ry word that" (Gm7)
       {
         chord: [NOTE.G3, NOTE.D4, NOTE.G4, NOTE.Bb4],
         mel: [[0, NOTE.Bb4, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 2], [4, NOTE.D5, 1], [5, NOTE.C5, 1], [6, NOTE.Bb4, 1], [7, NOTE.A4, 1]],
         dur: 8
       },
-      // Bar 8: "you say" (C7)
       {
         chord: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4],
         mel: [[0, NOTE.G4, 6], [6, NOTE.C5, 1], [7, NOTE.D5, 1]],
         dur: 8
       },
-
-      // Bar 9: "I love you all the way" (F -> climactic high A5!)
       {
         chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
         mel: [[0, NOTE.C5, 4], [4, NOTE.A4, 1], [5, NOTE.C5, 1], [6, NOTE.A5, 2]],
         dur: 8
       },
-      // Bar 10: "Now I swear" (Dm7 -> G5 to F5)
       {
         chord: [NOTE.D3, NOTE.A3, NOTE.D4, NOTE.F4],
         mel: [[0, NOTE.G5, 3], [3, NOTE.F5, 1], [4, NOTE.D5, 4]],
         dur: 8
       },
-      // Bar 11: "I'll give my heart to you" (Gm7 -> C7)
       {
         chord: [NOTE.G3, NOTE.D4, NOTE.Bb4, NOTE.D5],
         mel: [[0, NOTE.Bb4, 1], [1, NOTE.C5, 1], [2, NOTE.D5, 2], [4, NOTE.F5, 2], [6, NOTE.E5, 2]],
         dur: 8
       },
-      // Bar 12: "Till I met you..." (Sustained high F5 finale)
       {
         chord: [NOTE.F3, NOTE.C4, NOTE.F4, NOTE.A4],
         mel: [[0, NOTE.F5, 8]],
         dur: 8
       },
-      // Bar 13: Lush turnaround (Bbmaj7 -> C7)
       {
         chord: [NOTE.Bb2, NOTE.F3, NOTE.D4, NOTE.F4],
         mel: [[0, NOTE.D5, 4], [4, NOTE.C5, 4]],
@@ -292,7 +532,6 @@
       oscMain.type = isMelody ? "triangle" : "sine";
       oscShimmer.type = "sine";
       oscMain.frequency.setValueAtTime(freq, startTimeSec);
-      // Bright harmonic shimmer on high melody notes
       oscShimmer.frequency.setValueAtTime(freq * (isMelody ? 2 : 1.002), startTimeSec);
 
       filter.type = "lowpass";
@@ -300,7 +539,6 @@
 
       shimmerGain.gain.setValueAtTime(isMelody ? 0.24 : 0.32, startTimeSec);
 
-      // Gentle expressive vibrato on sustained high notes
       if (isMelody && addVibrato) {
         const vibOsc = audioCtx.createOscillator();
         const vibGain = audioCtx.createGain();
@@ -401,7 +639,7 @@
     });
 
     // =========================================================
-    // VISUAL SCENE: HEART -> DISPERSE -> ROMANTIC HEART FINALE
+    // VISUAL SCENE: HEART -> DISPERSE -> TWIN LIGHTS & COUPLE
     // =========================================================
     const HEART_WORDS = ["love", "balkamchi"];
     const HEART_COLORS = [
@@ -543,14 +781,15 @@
         });
       }
 
+      // Outer framing "love you" heart so the couple & lights shine clearly inside
       const targets = [];
       const minDim = Math.min(width, height);
-      const frameScale = Math.min((width * 0.92) / 32, (height * 0.84) / 30);
+      const frameScale = Math.min((width * 0.94) / 32, (height * 0.86) / 30);
       const heartCenterY = cy + frameScale * 1.9;
 
-      const heartLayers = [0.76, 0.84, 0.92, 1.0];
+      const heartLayers = [0.85, 0.925, 1.0];
       heartLayers.forEach((layerScale, lIdx) => {
-        const count = Math.floor(46 + layerScale * 30);
+        const count = Math.floor(48 + layerScale * 30);
         const offset = (lIdx % 2) * (Math.PI / count);
         for (let i = 0; i < count; i++) {
           const t = (i / count) * Math.PI * 2 + offset;
@@ -565,9 +804,9 @@
         }
       });
 
-      const haloCount = 44;
-      const haloRx = Math.min(width * 0.45, 360);
-      const haloRy = Math.min(height * 0.42, 330);
+      const haloCount = 42;
+      const haloRx = Math.min(width * 0.46, 370);
+      const haloRy = Math.min(height * 0.43, 340);
       for (let i = 0; i < haloCount; i++) {
         const ang = (i / haloCount) * Math.PI * 2;
         targets.push({
@@ -657,6 +896,57 @@
       disperseStartTime = performance.now();
     });
 
+    // Draw two converging lights representing "us" uniting inside the heart
+    function drawUsLights(cx, cy, romElapsed, fadeIn) {
+      const mergeProgress = Math.min(1, romElapsed / 3.2);
+      const ease = 1 - Math.pow(1 - mergeProgress, 3);
+      const spread = (1 - ease) * 140;
+      const orbit = Math.sin(romElapsed * 1.6) * 12;
+
+      const leftX = cx - spread - 18 + orbit;
+      const leftY = cy - 12 + Math.cos(romElapsed * 1.4) * 8;
+      const rightX = cx + spread + 18 - orbit;
+      const rightY = cy + 12 - Math.cos(romElapsed * 1.4) * 8;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+
+      // Light 1 (Warm Champagne-Gold Light)
+      const g1 = ctx.createRadialGradient(leftX, leftY, 2, leftX, leftY, 95);
+      g1.addColorStop(0, `rgba(255, 248, 214, ${0.75 * fadeIn})`);
+      g1.addColorStop(0.35, `rgba(255, 209, 102, ${0.38 * fadeIn})`);
+      g1.addColorStop(1, "rgba(255, 209, 102, 0)");
+      ctx.fillStyle = g1;
+      ctx.beginPath();
+      ctx.arc(leftX, leftY, 95, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Light 2 (Luminous Rose-Pink Light)
+      const g2 = ctx.createRadialGradient(rightX, rightY, 2, rightX, rightY, 95);
+      g2.addColorStop(0, `rgba(255, 230, 238, ${0.75 * fadeIn})`);
+      g2.addColorStop(0.35, `rgba(255, 117, 143, ${0.42 * fadeIn})`);
+      g2.addColorStop(1, "rgba(255, 77, 109, 0)");
+      ctx.fillStyle = g2;
+      ctx.beginPath();
+      ctx.arc(rightX, rightY, 95, 0, Math.PI * 2);
+      ctx.fill();
+
+      // United Heart-Center Flare once the two lights meet
+      if (mergeProgress > 0.35) {
+        const unionAlpha = ((mergeProgress - 0.35) / 0.65) * (0.42 + 0.14 * Math.sin(romElapsed * 3));
+        const gUnion = ctx.createRadialGradient(cx, cy, 4, cx, cy, 130);
+        gUnion.addColorStop(0, `rgba(255, 250, 230, ${unionAlpha})`);
+        gUnion.addColorStop(0.45, `rgba(255, 179, 193, ${unionAlpha * 0.55})`);
+        gUnion.addColorStop(1, "rgba(255, 77, 109, 0)");
+        ctx.fillStyle = gUnion;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 130, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
     function render(now) {
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
@@ -728,10 +1018,13 @@
           phase = "romantic";
           romanticStartTime = now;
           lastShootingStarTime = now;
+          setTimeout(() => {
+            coupleStage.classList.add("visible");
+          }, 900);
         }
       }
 
-      // PHASE 2: Luminous Romantic Aurora, Stars, Petals & "love you" Heart
+      // PHASE 2: Converging Lights Representing Us, Couple Cutout & "love you" Heart
       else if (phase === "romantic") {
         const romElapsed = (now - romanticStartTime) / 1000;
         const fadeIn = Math.min(1, romElapsed / 2.2);
@@ -743,9 +1036,12 @@
         bgGrad.addColorStop(0, `rgba(190, 30, 82, ${0.42 * fadeIn})`);
         bgGrad.addColorStop(0.45, `rgba(114, 9, 85, ${0.28 * fadeIn})`);
         bgGrad.addColorStop(0.8, `rgba(38, 3, 24, ${0.18 * fadeIn})`);
-        bgGrad.addColorStop(1, "rgba(6, 0, 8, 0)");
+        bgGrad.addColorStop(1, "rgba(5, 0, 8, 0)");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, width, height);
+
+        // Two glowing lights representing you both uniting at the heart's center
+        drawUsLights(width / 2, height / 2, romElapsed, fadeIn);
 
         for (const s of stars) {
           const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(romElapsed * s.twinkleSpeed + s.phase));
